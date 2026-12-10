@@ -1,0 +1,1827 @@
+<title>Notre communauté</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Radio+Canada:wght@400;500;600;700&family=Radio+Canada+Big:wght@500;600;700&display=swap">
+<style>
+/* Layout concept: wireframe-driven. One logo plaza in the centre, five organic rooms around it,
+   logo card top-left, avatar card top-right, side panel for the active room.
+   Every colour below is a token; edit them here only. */
+:root {
+  /* Palette */
+  --linen: #F9E8D4;
+  --chocolate: #663924;
+  --brand-red: #C60001;
+  --botticelli: #8DB6C7;
+  --sage: #6B8E4E;
+  --powder-pink: #EAC4DB;
+
+  /* Roles */
+  --color-primary: var(--brand-red);
+  --color-on-primary: #FFFFFF;
+  --color-background: var(--linen);
+  --color-secondary: var(--chocolate);
+  --color-accent: var(--botticelli);
+  --color-surface: #FFFAF3;
+  --color-text: #3F2214;
+  --color-muted: #7A5A47;
+  --color-line: rgba(102, 57, 36, 0.16);
+  --shade: #663924;
+  --shadow: rgba(63, 34, 20, 0.22);
+  --online: var(--sage);
+  --btn-bg: var(--chocolate);
+  --btn-fg: var(--linen);
+
+  /* Room identities: change one line to recolour one room */
+  --room-defis: color-mix(in srgb, var(--brand-red) 84%, var(--chocolate));          --on-room-defis: #FFFFFF;
+  --room-creer: var(--powder-pink);        --on-room-creer: #3F2214;
+  --room-coulisses: var(--chocolate);      --on-room-coulisses: #FFFFFF;
+  --room-forum: var(--botticelli);         --on-room-forum: #3F2214;
+  --room-test: var(--sage);                --on-room-test: #FFFFFF;
+
+  /* Characters */
+  --creature-sun: #E9B949;
+  --ink: #231209;
+
+  /* Map surfaces, derived from the roles above */
+  --ground-top: color-mix(in srgb, var(--powder-pink) 22%, var(--color-background));
+  --ground-side: color-mix(in srgb, var(--powder-pink) 40%, var(--shade));
+  --plaza-top: color-mix(in srgb, var(--powder-pink) 42%, var(--color-surface));
+  --plaza-side: color-mix(in srgb, var(--powder-pink) 45%, var(--shade));
+  --plaza-ring: color-mix(in srgb, var(--brand-red) 14%, var(--plaza-top));
+  --path: var(--brand-red);
+
+  --font-display: 'Radio Canada Big', 'Radio Canada', system-ui, sans-serif;
+  --font-body: 'Radio Canada', system-ui, sans-serif;
+  --radius: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary: #E0302C; --color-background: #26160F; --color-surface: #35211A; --color-text: #F9E8D4;
+    --color-muted: #CBAE95; --color-line: rgba(249, 232, 212, 0.16); --shade: #120905; --shadow: rgba(0, 0, 0, 0.4);
+    --online: #8DB26B; color-scheme: dark;
+    --path: color-mix(in srgb, var(--color-surface) 70%, var(--color-background));
+  }
+}
+:root[data-theme="dark"] {
+  --color-primary: #E0302C; --color-background: #26160F; --color-surface: #35211A; --color-text: #F9E8D4;
+  --color-muted: #CBAE95; --color-line: rgba(249, 232, 212, 0.16); --shade: #120905; --shadow: rgba(0, 0, 0, 0.4);
+  --online: #8DB26B; color-scheme: dark;
+  --path: color-mix(in srgb, var(--color-surface) 70%, var(--color-background));
+}
+.theme-toggle { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); z-index: 20; display: inline-flex; align-items: center; gap: 8px; background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-line); border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: 13px; box-shadow: 0 6px 18px var(--shadow); }
+.theme-toggle:hover { border-color: var(--color-text); }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--color-background); color: var(--color-text);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+
+#root { height: 100%; padding-block: 12px; }
+.wrap { height: 100%; display: flex; gap: 12px; }
+.stage { flex: 1; min-width: 0; display: flex; gap: 12px; position: relative; }
+.mapwrap { position: relative; flex: 1; min-width: 0; min-height: 360px; border-radius: var(--radius); border: 1px solid var(--color-line); background: color-mix(in srgb, var(--color-surface) 55%, var(--color-background)); }
+.mapscroll { position: absolute; inset: 0; overflow: auto; border-radius: var(--radius); display: flex; }
+.mapscroll svg { width: 100%; height: 100%; min-width: 760px; display: block; margin: auto; }
+
+/* Floating cards */
+.logo-card { position: absolute; top: 14px; left: 14px; z-index: 2; display: flex; align-items: center; gap: 10px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 16px; padding: 8px 16px 8px 10px; box-shadow: 0 6px 18px var(--shadow); }
+.logo-card b { font-family: var(--font-display); font-size: 18px; letter-spacing: -0.01em; }
+.usercard { position: absolute; top: 14px; right: 14px; z-index: 2; width: 270px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 6px 18px var(--shadow); }
+.u-top { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; padding: 0; text-align: left; }
+.u-av { position: relative; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--color-line); background: color-mix(in srgb, var(--creature-sun) 28%, var(--color-surface)); display: grid; place-items: center; flex: none; }
+.u-av i { position: absolute; top: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--online); border: 2px solid var(--color-surface); }
+.u-name { flex: 1; font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+.hr { height: 1px; background: var(--color-line); margin: 10px 0; border: 0; }
+.lvl { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; margin-bottom: 6px; }
+.lvl small { color: var(--color-muted); font-weight: 500; font-size: 12px; }
+.meter { height: 12px; border-radius: 99px; border: 1px solid var(--color-line); background: var(--color-background); overflow: hidden; }
+.meter > i { display: block; height: 100%; background: var(--color-primary); border-radius: 99px; transition: width .5s; }
+.u-item { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; border-radius: 10px; padding: 8px 6px; font-weight: 500; text-align: left; }
+.u-item:hover, .u-item[aria-pressed="true"] { background: color-mix(in srgb, var(--color-accent) 24%, transparent); }
+.u-name { display: flex; flex-direction: column; line-height: 1.15; }
+.u-grp { display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-body); font-size: 11px; font-weight: 600; color: var(--color-muted); }
+.u-grp i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.grp-pick { display: flex; flex-direction: column; gap: 6px; padding: 2px 0; }
+.grp-pick small { font-size: 11px; color: var(--color-muted); font-weight: 600; }
+.grp-pick div { display: flex; gap: 4px; background: color-mix(in srgb, var(--color-text) 7%, transparent); border-radius: 999px; padding: 3px; }
+.grp-pick button { flex: 1; border: 0; background: none; border-radius: 999px; padding: 5px 0; font-size: 12px; font-weight: 600; color: var(--color-text); }
+.grp-pick button.on { background: var(--color-text); color: var(--color-background); }
+.grp-legend { position: absolute; left: 14px; bottom: 14px; z-index: 2; display: flex; flex-direction: column; gap: 6px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 16px; padding: 10px 14px; box-shadow: 0 6px 18px var(--shadow); font-size: 12px; }
+.grp-legend span { display: flex; align-items: center; gap: 8px; color: var(--color-muted); }
+.grp-legend b { color: var(--color-text); font-family: var(--font-display); }
+.grp-legend i { width: 18px; height: 9px; border-radius: 50%; border: 3px solid; display: inline-block; }
+
+.hint { position: absolute; left: 14px; top: 80px; z-index: 2; max-width: 280px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 16px; padding: 10px 14px; box-shadow: 0 6px 18px var(--shadow); font-size: 13px; }
+.hint b { font-family: var(--font-display); font-size: 15px; display: block; }
+.hint button { position: absolute; top: 4px; right: 8px; background: none; border: 0; color: var(--color-muted); font-size: 16px; line-height: 1; }
+.toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--color-secondary); color: var(--linen); padding: 8px 14px; border-radius: 999px; font-size: 13px; z-index: 3; white-space: nowrap; }
+
+/* Map art */
+.base-top { fill: var(--ground-top); } .base-side { fill: var(--ground-side); }
+.plaza-top { fill: var(--plaza-top); } .plaza-side { fill: var(--plaza-side); }
+.plaza-ring { fill: none; stroke: var(--plaza-ring); stroke-width: 2; }
+.gem { fill: var(--color-primary); }
+.path { stroke: var(--path); stroke-width: 28; stroke-linecap: round; fill: none; }
+.shadow { fill: var(--shadow); }
+.room { cursor: pointer; outline: none; }
+.room .plat-top { fill: color-mix(in srgb, var(--room) 16%, var(--color-surface)); stroke: color-mix(in srgb, var(--room) 60%, transparent); stroke-width: 2.5; stroke-linejoin: round; transition: fill .25s; }
+.room .plat-side { fill: color-mix(in srgb, var(--room) 70%, var(--shade)); stroke: color-mix(in srgb, var(--room) 70%, var(--shade)); stroke-width: 2; stroke-linejoin: round; }
+.room .plat-ring { fill: none; stroke: color-mix(in srgb, var(--room) 40%, transparent); stroke-width: 2; stroke-dasharray: 3 7; stroke-linecap: round; }
+.room:hover .plat-top, .room:focus-visible .plat-top, .room.sel .plat-top { fill: color-mix(in srgb, var(--room) 34%, var(--color-surface)); }
+.room .lift { transition: transform .28s cubic-bezier(.3,1.4,.5,1); }
+.room:hover .lift, .room:focus-visible .lift, .room.sel .lift { transform: translateY(-6px); }
+.room .glyph { color: var(--on-room); }
+.glow { fill: none; stroke: var(--room); stroke-width: 5; opacity: 0; transition: opacity .25s; stroke-linejoin: round; }
+.room.sel .glow { opacity: .9; }
+.pulse { fill: none; stroke: var(--room); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: pulse 1.8s ease-out infinite; }
+.tab-bg { fill: var(--color-surface); stroke: var(--room); stroke-width: 2; }
+.tab-txt { font: 600 14px var(--font-body); fill: var(--color-text); }
+.tab-n { font: 600 12px var(--font-body); fill: var(--color-muted); }
+.chipic { fill: var(--room); }
+.enter-bg { fill: var(--color-primary); } .enter-txt { font: 600 12px var(--font-body); fill: var(--color-on-primary); }
+.bubble-bg { fill: var(--color-surface); stroke: var(--color-line); } .bubble-txt { font: 500 12px var(--font-body); fill: var(--color-text); }
+.mod-bg { fill: var(--brand-red); } .mod-txt { font: 700 10px var(--font-body); fill: #fff; }
+.you-bg { fill: var(--color-primary); } .you-txt { font: 700 11px var(--font-body); fill: var(--color-on-primary); }
+.hop { animation: hop .34s ease-in-out infinite; }
+.stepA { animation: stepA .34s ease-in-out infinite; } .stepB { animation: stepB .34s ease-in-out infinite; }
+@keyframes hop { 50% { transform: translateY(-3px); } }
+@keyframes stepA { 0%,100% { transform: translateY(0); } 25% { transform: translateY(-6px); } 50% { transform: translateY(0); } }
+@keyframes stepB { 0%,100% { transform: translateY(0); } 75% { transform: translateY(-6px); } 50% { transform: translateY(0); } }
+@keyframes pulse { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.14); } }
+
+/* Panel */
+.panel { width: 380px; flex: none; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden; animation: slide .3s ease-out; }
+@keyframes slide { from { opacity: 0; transform: translateX(16px); } }
+.p-head { background: var(--room); color: var(--on-room); padding: 18px 18px 16px; }
+.p-head h2 { font-family: var(--font-display); font-size: 26px; margin: 6px 0 2px; letter-spacing: -0.01em; }
+.p-head p { margin: 0; font-size: 14px; opacity: .92; }
+.p-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.28); border-radius: 999px; padding: 3px 10px 3px 8px; }
+.p-body { flex: 1; overflow: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.p-foot { padding: 12px 18px 16px; border-top: 1px solid var(--color-line); }
+.btn { width: 100%; background: var(--color-primary); color: var(--color-on-primary); border: 0; border-radius: 14px; padding: 12px 16px; font-weight: 600; }
+.btn:hover { filter: brightness(1.08); }
+.btn.sm { width: auto; padding: 8px 14px; border-radius: 12px; font-size: 13px; }
+.btn.ghost { background: color-mix(in srgb, var(--room) 22%, transparent); color: var(--color-text); }
+.h3 { font-family: var(--font-display); font-size: 15px; font-weight: 600; margin: 0; }
+.row { display: flex; align-items: center; gap: 10px; }
+.card { border: 1px solid var(--color-line); border-radius: 14px; padding: 10px 12px; background: color-mix(in srgb, var(--room) 7%, var(--color-surface)); }
+.card.act { border-color: var(--room); }
+.muted { color: var(--color-muted); font-size: 13px; }
+.bar { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--room) 20%, transparent); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--room); transition: width .3s; }
+.screen { aspect-ratio: 16 / 9; border-radius: 14px; background: color-mix(in srgb, var(--room) 85%, var(--shade)); display: grid; place-items: center; color: var(--on-room); position: relative; }
+.round { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--color-surface); color: var(--color-text); display: grid; place-items: center; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.chat { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow: auto; }
+.msg { max-width: 85%; border-radius: 14px; padding: 7px 11px; font-size: 14px; background: color-mix(in srgb, var(--room) 22%, var(--color-surface)); }
+.msg small { display: block; font-size: 11px; color: var(--color-muted); font-weight: 600; }
+.msg.me { align-self: flex-end; background: var(--color-primary); color: var(--color-on-primary); }
+.msg.me small { color: inherit; opacity: .8; }
+.in { flex: 1; min-width: 0; border: 1px solid var(--color-line); border-radius: 12px; padding: 9px 12px; background: var(--color-background); color: var(--color-text); font: inherit; }
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.note { border-radius: 6px 6px 14px 6px; padding: 10px; font-size: 13px; min-height: 70px; }
+.score { display: flex; gap: 6px; }
+.score button { flex: 1; border: 1px solid var(--color-line); background: var(--color-background); border-radius: 10px; padding: 8px 0; font-weight: 600; }
+.score button[aria-pressed="true"] { background: var(--room); color: var(--on-room); border-color: var(--room); }
+.badge { display: flex; align-items: center; gap: 10px; }
+.badge .ic { width: 38px; height: 38px; border-radius: 50%; background: var(--room); color: var(--on-room); display: grid; place-items: center; flex: none; }
+.badge.lock { opacity: .5; } .badge.lock .ic { background: var(--color-line); color: var(--color-muted); }
+
+/* Test section page */
+.testpage { position: absolute; inset: 0; z-index: 6; overflow: auto; background: var(--color-background); border-radius: var(--radius); border: 1px solid var(--color-line); }
+.tp-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 18px; padding: 10px 20px; background: var(--color-surface); border-bottom: 1px solid var(--color-line); }
+.tp-brand { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+.tp-links { display: flex; gap: 4px; }
+.tp-links button { background: none; border: 0; padding: 6px 12px; border-radius: 10px; font-weight: 500; }
+.tp-links button:hover { background: color-mix(in srgb, var(--color-accent) 24%, transparent); }
+.tp-links button.on { color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, transparent); font-weight: 600; }
+.tp-icons { margin-left: auto; display: flex; gap: 8px; }
+.tp-ic { position: relative; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--color-line); background: var(--color-surface); display: grid; place-items: center; }
+.tp-ic:hover { background: color-mix(in srgb, var(--color-accent) 24%, var(--color-surface)); }
+.tp-dot { position: absolute; top: 7px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); border: 2px solid var(--color-surface); }
+.tp-menuwrap { position: relative; }
+.tp-menu { position: absolute; top: 46px; left: 0; width: 220px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; padding: 6px; box-shadow: 0 8px 22px var(--shadow); display: flex; flex-direction: column; }
+.tp-menu button { background: none; border: 0; text-align: left; padding: 8px 10px; border-radius: 10px; font-weight: 500; }
+.tp-menu button:hover { background: color-mix(in srgb, var(--color-accent) 24%, transparent); }
+.tp-menu button.on { color: var(--color-primary); font-weight: 600; }
+.tp-main { max-width: 1100px; margin: 0 auto; padding: 28px 24px 40px; display: flex; flex-direction: column; gap: 36px; }
+.tp-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.tp-hero { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 18px; padding: 16px; }
+.tp-hh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.tp-hh h2, .tp-sh h2 { font-family: var(--font-display); font-size: 18px; margin: 0; }
+.tp-badge { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; background: color-mix(in srgb, var(--color-accent) 35%, var(--color-surface)); }
+.tp-media { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; display: grid; place-items: center; background: radial-gradient(120% 120% at 80% 0%, color-mix(in srgb, var(--botticelli) 40%, var(--chocolate)), var(--chocolate) 65%); }
+.tp-chip { position: absolute; top: 10px; left: 10px; font-size: 11px; font-weight: 600; color: var(--linen); background: rgba(35, 18, 9, .55); border-radius: 999px; padding: 3px 10px; }
+.tp-chip.pts { top: auto; left: auto; right: 10px; bottom: 10px; }
+.tp-eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted); font-weight: 600; }
+.tp-title { font-family: var(--font-display); font-size: 16px; line-height: 1.3; margin: 4px 0; }
+.tp-line { height: 5px; border-radius: 99px; background: var(--color-line); overflow: hidden; margin-bottom: 14px; }
+.tp-line i { display: block; height: 100%; background: var(--color-text); transition: width .5s; }
+.tp-go { display: flex; width: fit-content; margin: 14px 0 0 auto; align-items: center; gap: 8px; background: var(--btn-bg); color: var(--btn-fg); border: 0; border-radius: 999px; padding: 9px 18px; font-weight: 600; font-size: 14px; }
+.tp-go:hover { filter: brightness(1.2); }
+.tp-next { background: color-mix(in srgb, var(--chocolate) 7%, var(--color-background)); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.tp-row { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; padding: 10px 12px; transition: transform .2s; }
+.tp-row:hover { transform: translateX(3px); border-color: var(--color-primary); }
+.tp-ico { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+.tp-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tp-rt b { font-size: 13px; line-height: 1.3; }
+.tp-rt small { color: var(--color-muted); font-size: 12px; }
+.tp-sh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.tp-filter { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; font-size: 13px; font-weight: 500; padding: 6px 8px; border-radius: 10px; }
+.tp-filter:hover { background: color-mix(in srgb, var(--color-accent) 24%, transparent); }
+.tp-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.tp-chips button { border: 1px solid var(--color-line); background: var(--color-surface); border-radius: 999px; padding: 5px 14px; font-size: 13px; font-weight: 500; }
+.tp-chips button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+.tp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 900px) { .tp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tp-grid { grid-template-columns: minmax(0, 1fr); } }
+.tp-card { display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-surface); transition: transform .2s, box-shadow .2s; }
+button.tp-card:hover { transform: translateY(-4px); box-shadow: 0 10px 22px var(--shadow); }
+.tp-img { position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 24%, var(--color-surface)); color: color-mix(in srgb, var(--c) 65%, var(--chocolate)); }
+.tp-img small { position: absolute; left: 10px; bottom: 6px; font-size: 10px; color: var(--color-muted); }
+.tp-meta { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: color-mix(in srgb, var(--chocolate) 8%, var(--color-surface)); }
+.tp-type { font-size: 11px; color: var(--color-muted); }
+.tp-meta b { font-size: 14px; line-height: 1.35; }
+.tp-time { margin-top: auto; align-self: flex-end; font-size: 11px; color: var(--color-muted); }
+/* Project page (test + annotations) */
+.pj { max-width: 1100px; margin: 0 auto; padding: 24px 24px 40px; display: flex; flex-direction: column; gap: 20px; }
+.pj-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 18px; }
+.pj-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 24px; padding: 22px; align-items: start; }
+.pj-head h1 { font-family: var(--font-display); font-size: 22px; line-height: 1.25; margin: 6px 0 14px; max-width: 30ch; text-wrap: balance; }
+.pj-pro { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.pj-av { width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--creature-sun) 40%, var(--color-surface)); border: 1px solid var(--color-line); display: grid; place-items: center; font-weight: 700; font-family: var(--font-display); flex: none; }
+.pj-pro b { display: block; font-size: 14px; } .pj-pro small { color: var(--color-muted); font-size: 12px; }
+.pj-head p { margin: 0 0 10px; max-width: 70ch; font-size: 14px; }
+.pj-head p b { font-weight: 600; }
+.pj-img { aspect-ratio: 16 / 10; border-radius: 14px; display: grid; place-items: center; position: relative; background: color-mix(in srgb, var(--c) 24%, var(--color-surface)); color: color-mix(in srgb, var(--c) 65%, var(--chocolate)); border: 1px solid var(--color-line); }
+.pj-img small { position: absolute; left: 10px; bottom: 6px; font-size: 10px; color: var(--color-muted); }
+.pj-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.pj-col { padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+.pj-test { border: 2.5px solid var(--brand-red); border-radius: 6px; position: relative; }
+.pj-test::before { content: "TEST"; position: absolute; top: -12px; left: 16px; background: var(--brand-red); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .1em; padding: 3px 10px; border-radius: 3px; }
+.pj-start { align-self: flex-start; padding: 12px 22px; font-size: 15px; }
+.pj-col h2 { font-family: var(--font-display); font-size: 17px; margin: 0; }
+.pj-text { position: relative; background: var(--color-background); border: 1px solid var(--color-line); border-radius: 14px; padding: 18px 20px; font-size: 15px; line-height: 1.75; min-height: 280px; user-select: text; }
+.pj-text p { margin: 0 0 14px; } .pj-text p:last-child { margin-bottom: 0; }
+.ann { background: color-mix(in srgb, var(--creature-sun) 55%, transparent); color: inherit; border-radius: 4px; padding: 1px 0; cursor: pointer; box-decoration-break: clone; }
+.ann::after { content: attr(data-n); font: 700 10px var(--font-display); vertical-align: super; margin-left: 2px; background: var(--color-primary); color: var(--color-on-primary); border-radius: 99px; padding: 1px 5px; }
+.ann.on { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.pj-pop { position: absolute; z-index: 4; transform: translateX(-50%); background: var(--color-text); color: var(--color-background); border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 13px; box-shadow: 0 6px 16px var(--shadow); white-space: nowrap; }
+.pj-acts { display: flex; gap: 10px; flex-wrap: wrap; }
+.pj-btn { background: var(--color-surface); border: 1px solid var(--color-text); border-radius: 12px; padding: 8px 16px; font-weight: 600; font-size: 13px; color: var(--color-text); }
+.pj-btn:disabled { opacity: .45; cursor: default; }
+.pj-btn.main { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
+.pj-anns { display: flex; flex-direction: column; gap: 10px; max-height: 340px; overflow: auto; }
+.pj-ann { border: 1px solid var(--color-line); border-radius: 12px; padding: 10px 12px; background: var(--color-background); display: flex; flex-direction: column; gap: 6px; }
+.pj-ann.on { border-color: var(--color-primary); }
+.pj-ann q { font-size: 12.5px; color: var(--color-muted); font-style: italic; quotes: "«\00a0" "\00a0»"; }
+.pj-ann-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pj-n { background: var(--color-primary); color: var(--color-on-primary); border-radius: 99px; font: 700 11px var(--font-display); padding: 2px 8px; }
+.pj-x { background: none; border: 0; color: var(--color-muted); font-size: 12px; text-decoration: underline; padding: 2px; }
+.pj-col textarea { width: 100%; resize: vertical; min-height: 64px; }
+.pj-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
+@media (max-width: 860px) { .pj-head, .pj-body { grid-template-columns: minmax(0, 1fr); } .pj { padding: 16px; } }
+.tp-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 6px 10px 6px 4px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--color-text); }
+.tp-back:hover { background: color-mix(in srgb, var(--color-accent) 24%, transparent); }
+.tp-back svg { transform: rotate(180deg); }
+.tp-toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tp-cta { display: inline-flex; align-items: center; gap: 8px; background: var(--color-surface); border: 1.5px solid var(--color-text); border-radius: 999px; padding: 8px 16px; font-weight: 600; font-size: 14px; color: var(--color-text); transition: transform .2s, box-shadow .2s; }
+.tp-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 18px var(--shadow); }
+.tp-cta b { background: var(--color-primary); color: var(--color-on-primary); border-radius: 99px; font-size: 11px; padding: 1px 8px; }
+
+/* Vos avis page */
+.fb { max-width: 1100px; margin: 0 auto; padding: 28px 24px 56px; display: flex; flex-direction: column; gap: 22px; }
+.fb-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.fb-head h1 { font-family: var(--font-display); font-size: 34px; line-height: 1.1; margin: 4px 0 6px; }
+.fb-legend { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--color-muted); margin-top: 10px; }
+.fb-legend i { font-style: normal; }
+.fb-chip { --sc: var(--botticelli); display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 10px; background: color-mix(in srgb, var(--sc) 32%, var(--color-surface)); color: color-mix(in srgb, var(--sc) 45%, var(--color-text)); white-space: nowrap; }
+.st-0 { --sc: var(--botticelli); } .st-1 { --sc: #A28BD8; } .st-2 { --sc: #E9A24A; } .st-3 { --sc: var(--sage); }
+.fb-card { display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-surface); transition: transform .25s, box-shadow .25s; }
+.fb-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px var(--shadow); }
+.fb-card:hover .fb-meta b { text-decoration: underline; text-underline-offset: 3px; }
+.fb-top { position: relative; min-height: 118px; display: flex; flex-direction: column; gap: 8px; padding: 40px 12px 12px; }
+.fb-top .fb-chip { position: absolute; top: 10px; right: 10px; }
+.fb-bub { background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface)); border-radius: 10px; padding: 7px 10px; font-size: 12px; line-height: 1.4; color: var(--color-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fb-meta { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; background: color-mix(in srgb, var(--chocolate) 8%, var(--color-surface)); }
+.fb-meta b { font-size: 14px; line-height: 1.35; }
+.fb-honor { margin-top: 10px; background: color-mix(in srgb, var(--chocolate) 7%, var(--color-background)); border: 1px solid var(--color-line); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.fb-honor-t { display: flex; gap: 12px; align-items: flex-start; max-width: 60ch; font-size: 14px; }
+.fb-honor-t span { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; background: color-mix(in srgb, var(--sage) 28%, var(--color-surface)); color: var(--sage); }
+.fb-ov { position: fixed; inset: 0; z-index: 12; background: rgba(35, 18, 9, .28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; justify-content: flex-end; animation: fbFade .28s ease both; }
+.fb-ov.out { animation: fbFadeOut .26s ease both; }
+.fb-dr { width: min(400px, 92vw); height: 100%; overflow: auto; background: var(--color-surface); box-shadow: -12px 0 32px var(--shadow); padding: 0 22px 28px; animation: fbSlide .36s cubic-bezier(.2, .8, .2, 1) both; }
+.fb-ov.out .fb-dr { animation: fbSlideOut .26s ease-in both; }
+@keyframes fbFade { from { opacity: 0; } } @keyframes fbFadeOut { to { opacity: 0; } }
+@keyframes fbSlide { from { transform: translateX(100%); } } @keyframes fbSlideOut { to { transform: translateX(100%); } }
+.fb-dh { position: sticky; top: 0; background: var(--color-surface); display: flex; align-items: center; justify-content: space-between; padding: 16px 0 12px; margin-bottom: 8px; border-bottom: 1px solid var(--color-line); font-weight: 600; font-size: 15px; z-index: 1; }
+.fb-dh button { background: none; border: 0; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; }
+.fb-dh button:hover { background: color-mix(in srgb, var(--color-accent) 24%, transparent); }
+.fb-dr h2 { font-family: var(--font-display); font-size: 20px; line-height: 1.25; margin: 10px 0 6px; }
+.fb-lab { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-muted); font-weight: 600; margin: 16px 0 8px; }
+.fb-dr .fb-bub { display: block; -webkit-line-clamp: unset; font-size: 13px; margin-bottom: 8px; color: var(--color-text); }
+.fb-tl { list-style: none; margin: 0; padding: 0; }
+.fb-tl li { position: relative; padding: 0 0 18px 30px; color: var(--color-muted); }
+.fb-tl li::before { content: ""; position: absolute; left: 8px; top: 20px; bottom: 0; width: 2px; background: var(--color-line); }
+.fb-tl li:last-child::before { display: none; }
+.fb-tl li.on::before { background: var(--color-text); }
+.fb-tl li.on { color: var(--color-text); }
+.fb-dot { position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--color-line); background: var(--color-surface); display: grid; place-items: center; font-size: 11px; line-height: 1; }
+.fb-tl li.on .fb-dot { background: var(--color-text); border-color: var(--color-text); color: var(--color-surface); }
+.fb-tl b { font-size: 14px; margin-right: 6px; } .fb-tl small { font-size: 12px; color: var(--color-muted); }
+.fb-tl p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--color-muted); }
+@media (prefers-reduced-motion: reduce) { .fb-ov, .fb-dr { animation-duration: .01ms !important; } }
+.testpage.hide { display: none; }
+.testpage { --pg: var(--brand-red); --on-pg: #fff; --btn-bg: var(--pg); --btn-fg: var(--on-pg); background: color-mix(in srgb, var(--pg) 16%, var(--color-surface)); }
+.testpage[data-room="defis"], .testpage[data-room="recompenses"] { --pg: var(--room-defis); --on-pg: var(--on-room-defis); }
+.testpage[data-room="creer"] { --pg: var(--room-creer); --on-pg: var(--on-room-creer); }
+.testpage[data-room="test"] { --pg: var(--room-test); --on-pg: var(--on-room-test); }
+.testpage .tp-bar { border-bottom: 3px solid var(--pg); }
+
+.testpage .pg-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 4.2vw, 44px); line-height: 1.05; letter-spacing: -0.02em; margin: 2px 0 6px; color: var(--color-text); }
+.testpage .pg-title::after { content: ""; display: block; width: 56px; height: 6px; border-radius: 99px; background: var(--pg); margin-top: 10px; }
+.tp-here { display: inline-flex; align-items: center; gap: 7px; background: var(--pg); color: var(--on-pg); padding: 5px 14px 5px 9px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.tp-here svg { flex: none; }
+@media (max-width: 560px) { .tp-brand span, .tp-brand { font-size: 15px; } .tp-here { padding: 4px 10px 4px 7px; font-size: 13px; } }
+
+/* Créer section */
+.cr { max-width: 1100px; margin: 0 auto; padding: 24px 24px 56px; display: flex; flex-direction: column; gap: 22px; }
+.cr h1 { font-family: var(--font-display); font-size: 34px; line-height: 1.1; margin: 4px 0 8px; }
+.cr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.cr-head p { margin: 0; max-width: 56ch; }
+.cr-cta { display: inline-flex; align-items: center; gap: 10px; background: var(--color-surface); border: 1.5px solid var(--color-text); border-radius: 14px; padding: 14px 22px; font-weight: 600; font-size: 15px; color: var(--color-text); transition: transform .2s, box-shadow .2s, background .2s; }
+.cr-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 20px var(--shadow); background: var(--btn-bg); color: var(--btn-fg); }
+.cr-wall { padding: 4px 0 0; }
+.cr-wall .tp-grid { gap: 28px; }
+.cr-card { display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-surface); box-shadow: 0 6px 16px var(--shadow); transition: transform .25s, box-shadow .25s; }
+.cr-card:hover { transform: translateY(-5px); box-shadow: 0 16px 30px var(--shadow); }
+.cr-card:hover .cr-t { text-decoration: underline; text-underline-offset: 3px; }
+.cr-img { position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 26%, var(--color-surface)); color: color-mix(in srgb, var(--c) 65%, var(--chocolate)); }
+.cr-img small { position: absolute; left: 10px; bottom: 6px; font-size: 10px; color: var(--color-muted); }
+.cr-plq { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: color-mix(in srgb, var(--chocolate) 8%, var(--color-surface)); }
+.cr-by { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--color-muted); }
+.cr-av { overflow: hidden; width: 42px; height: 42px; flex: none; border-radius: 50%; background: color-mix(in srgb, var(--creature-sun) 40%, var(--color-surface)); border: 1px solid var(--color-line); display: grid; place-items: center; font: 700 10px var(--font-display); color: var(--color-text); flex: none; }
+.cr-kind { font-size: 11px; color: var(--color-muted); }
+.cr-t { font-size: 14px; line-height: 1.35; }
+.cr-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--color-muted); gap: 8px; }
+.cr-foot span { display: inline-flex; align-items: center; gap: 4px; }
+.cr-agent { border: 1.5px solid var(--color-text); border-radius: 14px; padding: 16px 18px; background: var(--color-surface); display: flex; flex-direction: column; gap: 12px; }
+.cr-agent-h { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.cr-agent-h span { color: var(--color-muted); font-weight: 500; font-size: 13px; }
+.cr-prompt { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--color-line); border-radius: 12px; padding: 12px 14px; background: var(--color-background); min-height: 52px; }
+.cr-idea { font-size: 14px; animation: crIn .35s ease both; }
+@keyframes crIn { from { opacity: 0; transform: translateY(6px); } }
+.cr-ref { background: none; border: 0; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.cr-ref:hover { background: color-mix(in srgb, var(--color-accent) 24%, transparent); }
+.cr-ref.spin svg { animation: crSpin .5s ease; }
+@keyframes crSpin { to { transform: rotate(360deg); } }
+.cr-use { align-self: flex-start; background: none; border: 0; padding: 0; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; color: var(--color-text); }
+.cr-types { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.cr-types button { min-width: 150px; padding: 16px 20px; border: 1px solid var(--color-text); border-radius: 12px; background: var(--color-surface); font-weight: 500; font-size: 15px; color: var(--color-text); }
+.cr-types button[aria-checked="true"] { border-width: 3px; padding: 14px 18px; font-weight: 700; }
+.cr-types button:hover { background: color-mix(in srgb, var(--color-accent) 20%, var(--color-surface)); }
+.cr-box { border: 1.5px solid var(--color-text); border-radius: 14px; background: var(--color-surface); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.cr-box input, .cr-box textarea { width: 100%; border: 0; background: transparent; color: var(--color-text); font: inherit; outline: none; resize: vertical; }
+.cr-box input { font-family: var(--font-display); font-size: 20px; font-weight: 600; border-bottom: 1px solid var(--color-line); padding-bottom: 10px; }
+.cr-box textarea { min-height: 220px; line-height: 1.6; }
+.cr-box:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent); }
+.cr-send { align-self: flex-end; }
+.cr h2 { font-family: var(--font-display); font-size: 20px; margin: 10px 0 0; }
+.cr-piece { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.cr-media { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 28%, var(--color-surface)); color: color-mix(in srgb, var(--c) 65%, var(--chocolate)); overflow: hidden; border: 1px solid var(--color-line); }
+.cr-play { width: 72px; height: 72px; border-radius: 50%; border: 0; background: var(--color-text); color: var(--color-background); display: grid; place-items: center; transition: transform .2s; }
+.cr-play:hover { transform: scale(1.06); }
+.cr-prog { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--color-text) 20%, transparent); overflow: hidden; }
+.cr-prog i { display: block; height: 100%; background: var(--color-primary); transition: width .2s linear; }
+.cr-body p { margin: 0 0 14px; max-width: 62ch; line-height: 1.7; }
+.cr-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--color-muted); font-size: 13px; }
+.cr-meta .cr-av { width: 48px; height: 48px; }
+.cr-reacts { display: flex; gap: 8px; flex-wrap: wrap; }
+.cr-reacts button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--color-line); background: var(--color-surface); border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 13px; color: var(--color-text); transition: transform .15s; }
+.cr-reacts button:hover { transform: translateY(-2px); }
+.cr-reacts button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+.cr-side { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 76px; }
+.cr-side h2 { margin: 0; }
+.cr-cms { display: flex; flex-direction: column; gap: 10px; max-height: 340px; overflow: auto; }
+.cr-cm { display: flex; gap: 10px; }
+.cr-cm div { background: color-mix(in srgb, var(--color-text) 7%, var(--color-surface)); border-radius: 12px; padding: 8px 12px; font-size: 13.5px; line-height: 1.45; }
+.cr-cm b { display: block; font-size: 12px; }
+.cr-side textarea { width: 100%; min-height: 70px; resize: vertical; }
+@media (max-width: 860px) { .cr-piece { grid-template-columns: minmax(0, 1fr); } .cr-side { position: static; } .cr { padding: 16px; } }
+@media (prefers-reduced-motion: reduce) { .cr-idea, .cr-ref.spin svg { animation: none; } }
+/* Défis section */
+.df { max-width: 1100px; margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 22px; }
+.df h2 { font-family: var(--font-display); font-size: 22px; margin: 18px 0 0; }
+.df-hero { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 28px; align-items: start; }
+.df-me { display: flex; flex-direction: column; gap: 14px; padding: 16px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 16px; align-self: start; }
+.df-me-top { display: flex; align-items: center; gap: 12px; }
+.df-me-name { display: flex; flex-direction: column; line-height: 1.15; }
+.df-me-name small { font-size: 11px; font-weight: 600; color: var(--color-muted); }
+.df-streak { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border-radius: 99px; background: color-mix(in srgb, var(--pg) 18%, var(--color-surface)); border: 1px solid color-mix(in srgb, var(--pg) 45%, var(--color-line)); font-weight: 700; font-size: 13px; }
+.df-me .meter > i { background: var(--pg); }
+.df-me .av { width: 52px; height: 52px; flex: none; border-radius: 50%; background: color-mix(in srgb, var(--creature-sun) 30%, var(--color-surface)); border: 1px solid var(--color-line); display: grid; place-items: center; }
+.df-me b { font-family: var(--font-display); font-size: 18px; }
+.df-dare { position: relative; border: 1.5px solid var(--color-text); border-radius: 16px; background: var(--color-surface); padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; transition: box-shadow .2s, background .2s; }
+.df-dare.drag { background: color-mix(in srgb, var(--color-accent) 25%, var(--color-surface)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 30%, transparent); }
+.df-dare h3 { margin: 0; font-size: 15px; font-weight: 500; color: var(--color-muted); }
+.df-dare p.big { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.25; text-wrap: balance; }
+.df-dare h3, .df-dare p.big, .df-dare .df-row > .muted { max-width: calc(75% - 3px); } /* ends at column 9 of 12 */
+.df-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.df-big { display: inline-flex; align-items: center; gap: 10px; background: var(--btn-bg); color: var(--btn-fg); border: 0; border-radius: 14px; padding: 13px 22px; font-weight: 600; font-size: 15px; transition: transform .2s, box-shadow .2s; }
+.df-big:hover { transform: translateY(-2px); box-shadow: 0 10px 20px var(--shadow); }
+.df-big:disabled { opacity: .5; cursor: default; transform: none; box-shadow: none; }
+.df-done { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.df-done img { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; border: 1px solid var(--color-line); }
+.df-seg { display: inline-flex; border: 1px solid var(--color-line); border-radius: 999px; padding: 3px; background: var(--color-background); }
+.df-seg button { border: 0; background: none; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; color: var(--color-muted); }
+.df-seg button[aria-pressed="true"] { background: var(--color-text); color: var(--color-background); }
+.df-like { background: none; border: 0; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--color-muted); padding: 2px 4px; border-radius: 8px; }
+.df-like[aria-pressed="true"] { color: var(--color-primary); font-weight: 700; }
+.ph-ill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; background: none; }
+.tp-media.has-img { background: color-mix(in srgb, var(--sage) 22%, var(--color-surface)); overflow: hidden; }
+.tp-media .ring-pill { position: absolute; left: 10px; bottom: 10px; background: rgba(35, 18, 9, .72); border-radius: 50%; padding: 5px; display: flex; }
+.df-cardimg { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.df-split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 22px; align-items: stretch; }
+.df-game { border: 1.5px solid var(--color-text); border-radius: 16px; background: var(--color-surface); padding: 22px; min-height: 330px; display: flex; flex-direction: column; gap: 14px; }
+.df-start { margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.df-start h3 { margin: 0; font-family: var(--font-display); font-size: 22px; }
+.df-opt { display: block; width: 100%; text-align: left; padding: 11px 14px; border: 1.5px solid var(--color-line); border-radius: 12px; background: var(--color-background); font-size: 15px; color: var(--color-text); transition: border-color .15s, background .15s; }
+.df-opt:hover:not(:disabled) { border-color: var(--color-text); }
+.df-opt.ok { border-color: var(--sage); background: color-mix(in srgb, var(--sage) 20%, var(--color-surface)); }
+.df-opt.bad { border-color: var(--brand-red); background: color-mix(in srgb, var(--brand-red) 12%, var(--color-surface)); }
+.df-opts { display: flex; flex-direction: column; gap: 9px; }
+.df-grid { display: grid; grid-template-columns: repeat(4, 56px); gap: 0; margin: 4px auto; border: 2px solid var(--color-text); border-radius: 8px; overflow: hidden; }
+.df-cell { width: 56px; height: 56px; border: 0; border-right: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); background: var(--color-background); font: 600 22px var(--font-display); color: var(--color-text); }
+.df-cell:nth-child(4n+2) { border-right: 2px solid var(--color-text); }
+.df-cell:nth-child(n+5):nth-child(-n+8) { border-bottom: 2px solid var(--color-text); }
+.df-cell.given { background: color-mix(in srgb, var(--color-text) 9%, var(--color-background)); }
+.df-cell.sel { background: color-mix(in srgb, var(--botticelli) 40%, var(--color-background)); }
+.df-cell.err { color: var(--brand-red); background: color-mix(in srgb, var(--brand-red) 14%, var(--color-background)); }
+.df-pad { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.df-pad button { width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--color-text); background: var(--color-surface); font: 600 18px var(--font-display); color: var(--color-text); }
+.df-pad button.w { width: auto; padding: 0 14px; font: 600 13px var(--font-body); }
+.lb { border: 1px solid var(--color-line); border-radius: 16px; background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface)); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.lb-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.lb-h b { font-family: var(--font-display); font-size: 17px; }
+.lb-row { display: flex; align-items: center; gap: 12px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 999px; padding: 7px 14px 7px 12px; font-size: 13px; }
+.lb-row .rk { width: 20px; color: var(--color-muted); font-size: 12px; text-align: center; }
+.lb-row .ini { width: 26px; height: 26px; border-radius: 50%; color: #fff; display: grid; place-items: center; font: 700 10px var(--font-display); flex: none; }
+.lb-row .nm { flex: 1; font-weight: 500; }
+.lb-row .pt { color: var(--color-muted); font-size: 12px; }
+.lb-row.me { background: var(--color-text); color: var(--color-background); border-color: var(--color-text); }
+.lb-row.me .rk, .lb-row.me .pt { color: color-mix(in srgb, var(--color-background) 75%, transparent); }
+.lb-dots { text-align: center; color: var(--color-muted); letter-spacing: 4px; line-height: 1; }
+.df-ov { position: fixed; inset: 0; z-index: 14; display: grid; place-items: center; padding: 16px; background: rgba(35, 18, 9, .4); backdrop-filter: blur(4px); animation: fbFade .25s ease both; }
+.df-modal { width: min(460px, 100%); max-height: 100%; overflow: auto; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px var(--shadow); animation: dfPop .3s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes dfPop { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+.df-modal h3 { margin: 0; font-family: var(--font-display); font-size: 20px; }
+.df-modal img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; border: 1px solid var(--color-line); }
+.df-vis { display: flex; flex-direction: column; gap: 8px; }
+.df-vis button { text-align: left; display: flex; gap: 12px; align-items: flex-start; border: 1.5px solid var(--color-line); border-radius: 12px; padding: 10px 14px; background: var(--color-background); color: var(--color-text); }
+.df-vis button[aria-checked="true"] { border-color: var(--color-text); background: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface)); }
+.df-vis i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--color-text); flex: none; margin-top: 2px; position: relative; }
+.df-vis button[aria-checked="true"] i::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--color-text); }
+.df-vis small { display: block; color: var(--color-muted); font-size: 12px; font-weight: 400; }
+@media (max-width: 860px) { .df-hero, .df-split { grid-template-columns: minmax(0, 1fr); } .df { padding: 16px; } }
+@media (prefers-reduced-motion: reduce) { .df-ov, .df-modal { animation: none; } }
+/* Récompenses */
+.rw { max-width: 1100px; margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 26px; }
+.rw h1 { font-family: var(--font-display); font-size: 34px; line-height: 1.1; margin: 4px 0 6px; }
+.rw-card { align-self: stretch; width: 100%; background: color-mix(in srgb, var(--color-text) 5%, var(--color-surface)); border: 1px solid var(--color-line); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 28px var(--shadow); }
+.rw-h { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+.rw-h b { font-family: var(--font-display); font-size: 15px; }
+.rw-lv { background: var(--color-text); color: var(--color-background); border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 700; }
+.rw-map { position: relative; aspect-ratio: 640 / 210; min-height: 170px; background: var(--color-surface); border-radius: 14px; border: 1px solid var(--color-line); overflow: hidden; }
+.rw-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rw-road { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rw-pin { position: absolute; transform: translate(-50%, -50%); }
+.rw-node { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--color-text); background: var(--color-surface); padding: 0; cursor: pointer; transition: transform .15s; }
+.rw-node.done { background: var(--color-surface); border-color: var(--color-surface); box-shadow: 0 0 0 2px var(--color-text); }
+.rw-node:hover, .rw-node:focus-visible { transform: scale(1.3); }
+.rw-gift { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--color-text); background: var(--color-surface); display: grid; place-items: center; padding: 0; color: var(--color-text); cursor: pointer; transition: transform .2s; }
+.rw-gift:hover { transform: scale(1.1); }
+.rw-gift.pop { animation: rwPop .7s ease; }
+@keyframes rwPop { 40% { transform: scale(1.35) rotate(-8deg); } }
+.rw-lab { position: absolute; transform: translate(-50%, 0); font-size: 9px; color: var(--color-muted); margin-top: 22px; white-space: nowrap; }
+.rw-me { width: 42px; height: 42px; border-radius: 50%; border: 2.5px solid var(--color-primary); background: color-mix(in srgb, var(--creature-sun) 40%, var(--color-surface)); display: grid; place-items: center; box-shadow: 0 3px 8px var(--shadow); animation: rwBob 2.2s ease-in-out infinite; }
+@keyframes rwBob { 50% { transform: translateY(-3px); } }
+.rw-here { position: absolute; transform: translate(-50%, -190%); background: var(--color-text); color: var(--color-background); border-radius: 999px; padding: 2px 9px; font-size: 10px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.rw-here::after { content: ""; position: absolute; left: 50%; bottom: -4px; margin-left: -4px; border: 4px solid transparent; border-top-color: var(--color-text); border-bottom: 0; }
+.rw-tip { position: absolute; z-index: 3; transform: translate(-50%, -135%); background: var(--color-surface); border: 1px solid var(--color-text); border-radius: 10px; padding: 6px 10px; font-size: 11px; line-height: 1.35; width: max-content; max-width: 62%; text-align: center; box-shadow: 0 6px 16px var(--shadow); pointer-events: none; }
+.rw-tip b { display: block; font-size: 11px; }
+.rw-txt { font-size: 12.5px; padding: 0 2px; }
+.rw-bar { height: 8px; border-radius: 99px; background: var(--color-line); overflow: hidden; }
+.rw-bar i { display: block; height: 100%; background: var(--color-text); border-radius: 99px; }
+.rw-scale { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--color-muted); margin-top: -6px; padding: 0 2px; }
+.rw-acts { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.rw-btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-text); transition: transform .15s; }
+.rw-btn:hover { transform: translateY(-2px); }
+.rw-btn.dark { background: var(--color-text); color: var(--color-background); border-color: var(--color-text); }
+.rw-lvsel { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-size: 18px; }
+.rw-lvsel button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: none; display: grid; place-items: center; color: var(--color-text); }
+.rw-lvsel button:hover:not(:disabled) { background: color-mix(in srgb, var(--color-accent) 24%, transparent); }
+.rw-lvsel button:disabled { opacity: .3; cursor: default; }
+.rw-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--color-muted); }
+.rw-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+.rw-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+@media (max-width: 900px) { .rw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .rw-grid { grid-template-columns: minmax(0, 1fr); } .rw { padding: 16px; } }
+.rw-rc { display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-surface); transition: transform .25s, box-shadow .25s; --rc: var(--brand-red); --on: #fff; }
+.rw-rc:hover { transform: translateY(-4px); box-shadow: 0 12px 24px var(--shadow); }
+.rw-rc.claimed { --rc: color-mix(in srgb, var(--brand-red) 72%, var(--color-surface)); }
+.rw-rc.locked { --rc: color-mix(in srgb, var(--brand-red) 30%, var(--color-surface)); --on: var(--color-text); }
+.rw-top { position: relative; min-height: 120px; display: grid; place-items: center; color: color-mix(in srgb, var(--color-text) 14%, transparent); }
+.rw-top small { position: absolute; left: 10px; bottom: 6px; font-size: 10px; color: var(--color-muted); }
+.rw-pts { position: absolute; top: 10px; right: 12px; font-size: 13px; font-weight: 700; color: var(--color-text); }
+.rw-band { flex: 1; background: var(--rc); color: var(--on); padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 8px; min-height: 96px; font-size: 14px; line-height: 1.35; }
+.rw-st { margin-top: auto; font-size: 11px; font-weight: 700; letter-spacing: .03em; opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .rw-me, .rw-gift.pop { animation: none; } }
+.rw-card { --rw-road: color-mix(in srgb, var(--brand-red) 20%, var(--color-surface)); --rw-light: color-mix(in srgb, var(--brand-red) 50%, #fff); --rw-dark: color-mix(in srgb, var(--brand-red) 78%, #000); --rw-sun: var(--creature-sun); }
+.rw-map { background: radial-gradient(circle at 18% 85%, color-mix(in srgb, var(--creature-sun) 38%, transparent), transparent 55%), radial-gradient(circle at 88% 15%, color-mix(in srgb, var(--brand-red) 18%, transparent), transparent 50%), var(--color-surface); }
+.rw-node { border-color: var(--brand-red); background: #fff; }
+.rw-node.done { background: var(--rw-sun); border-color: #fff; box-shadow: 0 0 0 2.5px var(--brand-red); }
+.rw-gift { background: var(--brand-red); border-color: #fff; color: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-red) 35%, transparent), 0 6px 14px var(--shadow); }
+.rw-lab { color: var(--color-text); font-weight: 700; }
+.rw-me { border-color: #fff; background: #FFF8EE; box-shadow: 0 0 0 2.5px var(--brand-red), 0 4px 10px var(--shadow); }
+.rw-here { background: var(--brand-red); color: #fff; }
+.rw-here::after { border-top-color: var(--brand-red); }
+.rw-bar { background: var(--rw-road); }
+.rw-bar i { background: linear-gradient(90deg, var(--rw-light), var(--rw-dark)); }
+.rw-btn.dark { background: var(--brand-red); border-color: var(--brand-red); color: #fff; }
+.rw-key { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 12px; }
+.rw-key.avail { background: var(--brand-red); color: #fff; }
+.rw-key.claimed { background: color-mix(in srgb, var(--color-text) 12%, var(--color-surface)); color: var(--color-text); }
+.rw-key.locked { border: 1.5px dashed var(--color-muted); color: var(--color-muted); }
+.rw-rc { --rc: var(--color-surface); --on: var(--color-text); }
+.rw-rc.avail { border: 2px solid var(--brand-red); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-red) 16%, transparent); --rc: var(--brand-red); --on: #fff; }
+.rw-rc.avail .rw-top { color: var(--brand-red); background: color-mix(in srgb, var(--brand-red) 8%, var(--color-surface)); }
+.rw-rc.claimed { --rc: color-mix(in srgb, var(--color-text) 10%, var(--color-surface)); --on: var(--color-text); }
+.rw-rc.claimed .rw-top { color: color-mix(in srgb, var(--color-text) 35%, transparent); }
+.rw-rc.claimed .rw-st { background: var(--color-text); color: var(--color-background); }
+.rw-rc.locked { border: 2px dashed var(--color-muted); background: transparent; --rc: transparent; --on: var(--color-muted); }
+.rw-rc.locked .rw-top { color: color-mix(in srgb, var(--color-muted) 60%, transparent); }
+.rw-rc.locked .rw-pts { color: var(--color-muted); }
+.rw-st { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: 0; opacity: 1; background: rgba(255,255,255,.22); }
+.rw-rc.locked .rw-st { background: color-mix(in srgb, var(--color-muted) 16%, transparent); }
+.rw-prog { height: 5px; border-radius: 9px; background: color-mix(in srgb, var(--color-muted) 25%, transparent); overflow: hidden; }
+.rw-prog i { display: block; height: 100%; background: var(--color-muted); border-radius: 9px; }
+/* Quiz inside the project page */
+.qz { position: relative; display: flex; flex-direction: column; gap: 14px; background: var(--color-background); border: 1px solid var(--color-line); border-radius: 14px; padding: 18px 20px; min-height: 320px; }
+.qz-top { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; color: var(--color-muted); }
+.qz-bar { flex: 1; height: 5px; border-radius: 99px; background: var(--color-line); overflow: hidden; }
+.qz-bar i { display: block; height: 100%; background: var(--color-primary); transition: width .4s; }
+.qz-q { font-family: var(--font-display); font-size: 18px; line-height: 1.35; margin: 0; }
+.qz-opts { display: flex; flex-direction: column; gap: 10px; }
+.qz-opt { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 1.5px solid var(--color-line); border-radius: 12px; background: var(--color-surface); cursor: pointer; font-size: 15px; transition: border-color .15s, background .15s; }
+.qz-opt:hover { border-color: var(--color-text); }
+.qz-opt[aria-checked="true"] { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)); }
+.qz-opt.ok { border-color: var(--sage); background: color-mix(in srgb, var(--sage) 18%, var(--color-surface)); }
+.qz-opt.bad { border-color: var(--brand-red); background: color-mix(in srgb, var(--brand-red) 12%, var(--color-surface)); }
+.qz-opt.locked { cursor: default; }
+.qz-l { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; font: 700 12px var(--font-display); flex: none; }
+.qz-opt[aria-checked="true"] .qz-l { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+.qz-opt.ok .qz-l { background: var(--sage); color: #fff; border-color: var(--sage); }
+.qz-opt.bad .qz-l { background: var(--brand-red); color: #fff; border-color: var(--brand-red); }
+.qz-fb { border-radius: 12px; padding: 12px 14px; background: color-mix(in srgb, var(--color-accent) 22%, var(--color-surface)); font-size: 14px; line-height: 1.6; }
+.qz-fb b { display: block; margin-bottom: 2px; }
+.qz-end { text-align: center; padding: 24px 8px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.qz-end .big { font: 700 44px var(--font-display); }
+.pj-ann small { color: var(--color-muted); font-size: 11px; }
+.testpage .toast { position: sticky; bottom: 14px; left: auto; transform: none; margin: 0 auto 14px; width: max-content; }
+
+/* Version tracker (design process only) */
+.vt { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.vt-btn { border: 1px dashed var(--color-primary); background: var(--color-surface); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; box-shadow: 0 4px 12px var(--shadow); }
+.vt-card { width: 310px; max-width: calc(100vw - 32px); background: var(--color-surface); border: 1px dashed var(--color-primary); border-radius: 14px; padding: 12px; box-shadow: 0 6px 18px var(--shadow); display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.vt-tag { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--color-muted); font-weight: 600; }
+.vt-tabs { display: flex; gap: 6px; }
+.vt-tabs button { border: 1px solid var(--color-line); background: var(--color-background); border-radius: 8px; padding: 4px 10px; font-weight: 600; font-size: 12px; }
+.vt-tabs button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); }
+.vt-card ul { margin: 0; padding-left: 18px; }
+.vt-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.vlabel { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 3; background: var(--color-primary); color: var(--color-on-primary); border-radius: 999px; padding: 3px 14px; font-weight: 700; font-size: 13px; }
+.cmp .panel { position: absolute; right: 8px; top: 8px; bottom: 8px; width: min(300px, 88%); z-index: 5; max-height: none; }
+
+@media (max-width: 760px) {
+  .wrap, .stage { flex-direction: column; }
+  .panel { width: auto; max-height: 52%; }
+  .usercard { width: 220px; padding: 10px 12px; }
+  .logo-card b { display: none; }
+  .tp-top { grid-template-columns: 1fr; }
+  .tp-links { display: none; }
+  .tp-main { padding: 20px 16px 32px; }
+  .hint, .grp-legend { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+(function () {
+const { useState, useEffect, useRef, useCallback } = React;
+const h = React.createElement;
+
+/* ---------- Data ---------- */
+const SPEED = 300;
+const smooth = pts => {
+  const n = pts.length; let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const f = v => v.toFixed(1);
+    d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return d + 'Z';
+};
+const blob = (m, phase, k, RX, RY) => smooth(m.map((v, i) => { const a = phase + i * 2 * Math.PI / m.length; return [Math.cos(a) * RX * v * k, Math.sin(a) * RY * v * k]; }));
+
+const ROOM_DEFS = [
+  { id: 'defis', name: 'Défis', a: -90, m: [1, .9, .8, .96, .86, 1, .92, .78, .9, .98], ph: .2, desc: 'Relevez les défis de la semaine, gagnez des points et montez de niveau.' },
+  { id: 'creer', name: 'Votre voix', a: -10, m: [.9, 1, .88, .78, .95, .9, 1, .84, .8, .94], ph: .6, desc: 'Un atelier collaboratif pour brainstormer, partager vos idées et avancer ensemble.' },
+  { id: 'coulisses', name: 'Dans les coulisses', a: 56, m: [1, .84, .9, 1, .8, .92, .98, .86, .78, .96], ph: .1, desc: 'Découvrez l’envers du décor : tournages, répétitions et démos de projets.' },
+  { id: 'forum', name: 'Forum', a: 124, m: [.92, .98, .8, .9, 1, .84, .88, .98, .82, .9], ph: .9, desc: 'Posez vos questions, lancez une discussion et échangez avec les membres.' },
+  { id: 'test', name: 'Test', a: 190, m: [.86, .94, 1, .88, .8, .96, .9, 1, .84, .92], ph: .4, desc: 'Un laboratoire pour essayer les nouveautés avant tout le monde et donner votre avis.' },
+];
+const MOD_DEFS = [
+  { id: 'mod-marie', mod: true, name: 'Marie-Ève', dx: -235, dy: -150, shape: 'arch', color: 'var(--brand-red)', eyes: 'wide', line: 'Marie-Ève, modération Radio-Canada. Une question ? Je suis là.' },
+  { id: 'mod-karim', mod: true, name: 'Karim', dx: 245, dy: -150, shape: 'blob', color: 'var(--chocolate)', eyes: 'narrow', line: 'Karim, de l’équipe Radio-Canada. Les échanges restent bienveillants ici.' },
+  { id: 'mod-sophie', mod: true, name: 'Sophie', dx: 0, dy: 235, shape: 'cloud', color: 'var(--botticelli)', eyes: 'wide', line: 'Sophie, modération. N’hésite pas à me signaler un problème !' },
+];
+const NPC_DEFS = [
+  { id: 'malik', g: 'a', name: 'Malik', room: 'defis', dx: 46, dy: 18, shape: 'spiky', color: 'var(--sage)', eyes: 'narrow', line: 'Le défi de la semaine ferme ce soir.' },
+  { id: 'ines', g: 'b', name: 'Inès', room: 'creer', dx: -50, dy: 16, shape: 'blob', color: 'var(--brand-red)', eyes: 'narrow', line: 'J’ai collé trois idées sur le tableau.' },
+  { id: 'lea', g: 'c', name: 'Léa', room: 'coulisses', dx: -46, dy: 16, shape: 'flower', color: 'var(--powder-pink)', eyes: 'wide', line: 'La répétition générale vaut le détour.' },
+  { id: 'noah', g: 'a', name: 'Noah', room: 'forum', dx: 50, dy: 14, shape: 'arch', color: 'var(--chocolate)', eyes: 'wide', line: 'Un sujet à lancer ? Je t’écoute.' },
+  { id: 'zoe', g: 'b', name: 'Zoé', room: 'defis', dx: -52, dy: 26, shape: 'flower', color: 'var(--creature-sun)', eyes: 'wide', line: 'J’ai battu mon record au sudoku !' },
+  { id: 'adam', g: 'c', name: 'Adam', room: 'creer', dx: 54, dy: 24, shape: 'cloud', color: 'var(--sage)', eyes: 'narrow', line: 'Ma capsule vidéo est en ligne, dis-moi ce que t’en penses.' },
+  { id: 'jade', g: 'a', name: 'Jade', room: 'coulisses', dx: 56, dy: 22, shape: 'star', color: 'var(--botticelli)', eyes: 'wide', line: 'Ils tournent une émission juste derrière.' },
+  { id: 'eli', g: 'b', name: 'Éli', room: 'forum', dx: -54, dy: 24, shape: 'spiky', color: 'var(--powder-pink)', eyes: 'narrow', line: 'Gros débat sur les balados ce soir.' },
+  { id: 'rem', g: 'c', name: 'Rémi', room: 'test', dx: 52, dy: 24, shape: 'blob', color: 'var(--creature-sun)', eyes: 'wide', line: 'Un nouveau test vient d’arriver !' },
+  { id: 'sam', g: 'b', name: 'Sam', room: 'test', dx: -44, dy: 18, shape: 'star', color: 'color-mix(in srgb, var(--sage) 45%, var(--botticelli))', eyes: 'wide', line: 'Essaie la nouvelle carte, dis-moi ce que tu en penses.' },
+];
+/* One configuration per design version (v1 = wireframe layout, v2 = brand logo and larger islands) */
+const WCFG = {
+  v1: { CY: 405, BASE: { rx: 565, ry: 335 }, RX: 118, RY: 68, RINGY: 255, camille: [205, 22], VB: '0 0 1200 780' },
+  v2: { CY: 410, BASE: { rx: 585, ry: 350 }, RX: 172, RY: 98, RINGX: 396, RINGY: 252, camille: [150, 30], VB: '0 0 1200 800' },
+};
+function makeWorld(c) {
+  const CX = 600, CY = c.CY, RX = c.RX, RY = c.RY;
+  const ROOMS = ROOM_DEFS.map((r, i) => {
+    const rad = r.a * Math.PI / 180;
+    const x = CX + (c.RINGX || 410) * Math.cos(rad), y = CY + c.RINGY * Math.sin(rad);
+    const dx = CX - x, dy = CY - y, l = Math.hypot(dx, dy);
+    return { ...r, x, y, d: blob(r.m, r.ph, 1, RX, RY), dIn: blob(r.m, r.ph, .7, RX, RY), online: 3 + i * 2 % 7, ent: { x: x + dx / l * RX * .62, y: y + dy / l * RY * .62 } };
+  });
+  const NPCS = [{ id: 'camille', g: 'c', name: 'Camille', x: CX + c.camille[0], y: CY + c.camille[1], shape: 'cloud', color: 'var(--botticelli)', eyes: 'wide', line: 'Bienvenue ! Passe voir les défis de la semaine.' },
+    ...NPC_DEFS.map(n => { const r = ROOMS.find(q => q.id === n.room); return { ...n, x: r.x + n.dx, y: r.y + n.dy }; }),
+    ...MOD_DEFS.map(m => ({ ...m, x: CX + m.dx, y: CY + m.dy }))];
+  return { CX, CY, RX, RY, PLAZA: { rx: 190, ry: 100 }, BASE: c.BASE, ROOMS, NPCS, PLAZA_SPOT: { x: CX - 120, y: CY + 52 }, VB: c.VB };
+}
+const WORLDS = { v1: makeWorld(WCFG.v1), v2: makeWorld(WCFG.v2), v3: { ...makeWorld(WCFG.v2), fullTest: true } };
+
+/* ---------- Glyphs ---------- */
+const G = {
+  defis: [['path', { d: 'M5 21V4' }], ['path', { d: 'M5 4h12l-2.5 4L17 12H5' }]],
+  creer: [['path', { d: 'M4 20l1-4L16 5l3 3L8 19z' }], ['path', { d: 'M14 7l3 3' }]],
+  coulisses: [['rect', { x: 3, y: 5, width: 18, height: 14, rx: 3 }], ['path', { d: 'M10 9.5v5l4.5-2.5z', fill: 'currentColor' }]],
+  forum: [['path', { d: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 4v-4H6a2 2 0 0 1-2-2z' }]],
+  test: [['path', { d: 'M9 3h6' }], ['path', { d: 'M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3' }], ['path', { d: 'M7.5 15h9' }]],
+  avis: [['path', { d: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 4v-4H6a2 2 0 0 1-2-2z' }], ['path', { d: 'M8.5 10h.01M12 10h.01M15.5 10h.01', strokeWidth: 2.6 }]],
+  trophy: [['path', { d: 'M8 4h8v5a4 4 0 0 1-8 0z' }], ['path', { d: 'M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4' }]],
+  chev: [['path', { d: 'M6 9l6 6 6-6' }]],
+  menu: [['path', { d: 'M4 7h16M4 12h16M4 17h16' }]],
+  check: [['path', { d: 'M5 12.5l4.5 4.5L19 7.5' }]],
+  lock: [['rect', { x: 5, y: 11, width: 14, height: 10, rx: 2 }], ['path', { d: 'M8 11V8a4 4 0 0 1 8 0v3' }]],
+  gift: [['rect', { x: 3, y: 8, width: 18, height: 5, rx: 1 }], ['path', { d: 'M5 13v8h14v-8M12 8v13M12 8C9 3 5 4 7 8M12 8c3-5 7-4 5 0' }]],
+  user: [['circle', { cx: 12, cy: 8, r: 4 }], ['path', { d: 'M4 21c0-4 3.6-7 8-7s8 3 8 7' }]],
+  bulb: [['path', { d: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z' }]],
+  refresh: [['path', { d: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7' }]],
+  heart: [['path', { d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' }]],
+  mic: [['rect', { x: 9, y: 3, width: 6, height: 11, rx: 3 }], ['path', { d: 'M5 11a7 7 0 0 0 14 0M12 18v3' }]],
+  doc: [['path', { d: 'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6' }]],
+  share: [['path', { d: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8' }]],
+  camera: [['path', { d: 'M4 8h3l2-3h6l2 3h3v11H4z' }], ['circle', { cx: 12, cy: 13, r: 3.5 }]],
+  sun: [['circle', { cx: 12, cy: 12, r: 4 }], ['path', { d: 'M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4' }]],
+  moon: [['path', { d: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z' }]],
+  gear: [['circle', { cx: 12, cy: 12, r: 3 }], ['path', { d: 'M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1' }]],
+  bell: [['path', { d: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z' }], ['path', { d: 'M10 21a2 2 0 0 0 4 0' }]],
+  filter: [['path', { d: 'M4 6h16M7 12h10M10 18h4' }]],
+  arrow: [['path', { d: 'M5 12h14M13 6l6 6-6 6' }]],
+  play: [['path', { d: 'M8 5l11 7-11 7z', fill: 'currentColor' }]],
+  pause: [['path', { d: 'M8 5v14M16 5v14', strokeWidth: 3 }]],
+};
+const glyph = id => h('g', { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
+  G[id].map((c, i) => h(c[0], { key: i, ...c[1] })));
+const Icon = ({ id, size = 22 }) => h('svg', { width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true }, glyph(id));
+
+/* Brand mark, drawn from the supplied logo: a centre disc, four half discs, four quarter discs and four caps */
+const MARK = ['M233 212A119 119 0 0 1 471 212Z', 'M233 488A119 119 0 0 0 471 488Z', 'M214 231A119 119 0 0 0 214 469Z', 'M490 231A119 119 0 0 1 490 469Z',
+  'M214 100A112 112 0 0 0 102 212L214 212Z', 'M490 100A112 112 0 0 1 602 212L490 212Z', 'M214 600A112 112 0 0 1 102 488L214 488Z', 'M490 600A112 112 0 0 0 602 488L490 488Z',
+  'M250 75A119 119 0 0 1 454 75Z', 'M250 625A119 119 0 0 0 454 625Z', 'M77 248A119 119 0 0 0 77 452Z', 'M627 248A119 119 0 0 1 627 452Z'];
+const Mark = ({ className, style }) => h('g', { className, style }, h('circle', { cx: 352, cy: 350, r: 119 }), MARK.map((d, i) => h('path', { key: i, d })));
+const Logo = ({ size = 34 }) => h('svg', { width: size, height: size, viewBox: '0 0 704 700', 'aria-label': 'Logo Parlez jeunes' }, h(Mark, { style: { fill: 'var(--color-primary)' } }));
+
+const LogoOld = ({ size = 34 }) => h('svg', { width: size, height: size, viewBox: '-30 -30 60 60', 'aria-label': 'Logo Parlez jeunes' },
+  [0, 1, 2, 3, 4, 5].map(i => { const a = i * Math.PI / 3; return h('circle', { key: i, cx: Math.cos(a) * 15, cy: Math.sin(a) * 15, r: 10, style: { fill: 'var(--color-primary)', opacity: i % 2 ? 0.78 : 1 } }); }),
+  h('circle', { r: 9, style: { fill: 'var(--color-surface)' } }), h('circle', { r: 4.5, style: { fill: 'var(--color-primary)' } }));
+
+/* ---------- Creatures ---------- */
+const starPath = (n, ro, ri) => { let d = ''; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, r = i % 2 ? ri : ro; d += (i ? 'L' : 'M') + (Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1); } return d + 'Z'; };
+const SHAPES = {
+  star: c => h('path', { d: starPath(5, 24, 12), style: { fill: c, stroke: c, strokeWidth: 8, strokeLinejoin: 'round' } }),
+  spiky: c => h('path', { d: starPath(9, 25, 16), style: { fill: c, stroke: c, strokeWidth: 3, strokeLinejoin: 'round' } }),
+  blob: c => h('path', { d: 'M-21 -4C-25 -17-8 -23 2 -20C14 -23 25 -10 21 2C25 14 10 23 -2 20C-14 23 -25 12 -21 -4Z', style: { fill: c } }),
+  cloud: c => h('g', { style: { fill: c } }, [[-12, -2, 10], [0, -10, 11], [12, -2, 10], [-6, 8, 10], [7, 8, 10]].map((q, i) => h('circle', { key: i, cx: q[0], cy: q[1], r: q[2] }))),
+  flower: c => h('g', { style: { fill: c } }, [0, 1, 2, 3, 4, 5].map(i => h('circle', { key: i, cx: Math.cos(i * Math.PI / 3) * 14, cy: Math.sin(i * Math.PI / 3) * 14, r: 9 })), h('circle', { r: 13 })),
+  arch: c => h('path', { d: 'M-20 22V0a20 22 0 0 1 40 0V22H9V4a9 9 0 0 0-18 0V22z', style: { fill: c } }),
+};
+const GROUPS = [
+  { id: 'a', name: 'Explorateurs', age: '16-18 ans', ring: 'var(--sage)', t: .26 },
+  { id: 'b', name: 'Étincelles', age: '19-24 ans', ring: '#2F7BE0', t: .34 },
+  { id: 'c', name: 'Éclaireurs', age: '25 ans et +', ring: 'var(--chocolate)', t: .46 },
+];
+const grpOf = id => GROUPS.find(g => g.id === id) || GROUPS[1];
+function Accessory({ g }) {
+  if (g === 'a') return h('g', { transform: 'translate(0 -24)', 'aria-hidden': true },
+    h('path', { d: 'M0 3C0 -4 0 -8 1 -13', style: { fill: 'none', stroke: '#4D7A35', strokeWidth: 3, strokeLinecap: 'round' } }),
+    h('path', { d: 'M1 -12C-10 -21-19 -13-15 -6C-9 -6-3 -8 1 -12Z', style: { fill: 'var(--sage)', stroke: 'var(--ink)', strokeWidth: 1.2, strokeLinejoin: 'round' } }),
+    h('path', { d: 'M1 -12C12 -23 20 -15 16 -8C10 -8 4 -9 1 -12Z', style: { fill: '#8FB86A', stroke: 'var(--ink)', strokeWidth: 1.2, strokeLinejoin: 'round' } }));
+  if (g === 'b') return h('g', { 'aria-hidden': true },
+    h('path', { d: 'M0 -23Q4 -32 -1 -40', style: { fill: 'none', stroke: 'var(--ink)', strokeWidth: 2.5, strokeLinecap: 'round' } }),
+    h('g', { transform: 'translate(-1 -45)' }, h('path', { d: starPath(4, 10, 3.4), style: { fill: 'var(--creature-sun)', stroke: 'var(--ink)', strokeWidth: 1.6, strokeLinejoin: 'round' } })));
+  const st = { fill: '#0B0B0B', stroke: '#0B0B0B', strokeWidth: 2.2, strokeLinejoin: 'round' };
+  return h('g', { 'aria-hidden': true },
+    h('path', { d: 'M-25 -11L-2.5 -5L-5 3Q-10 8-15 4Q-21 -1-25 -11Z', style: st }),
+    h('path', { d: 'M25 -11L2.5 -5L5 3Q10 8 15 4Q21 -1 25 -11Z', style: st }),
+    h('path', { d: 'M-3 -5Q0 -7.5 3 -5', style: { fill: 'none', stroke: '#0B0B0B', strokeWidth: 2.6, strokeLinecap: 'round' } }),
+    h('path', { d: 'M-18 -6L-9 -3.5M18 -6L9 -3.5', style: { stroke: '#fff', strokeWidth: 1.5, strokeLinecap: 'round', opacity: .55 } }));
+}
+const MY_GROUP = 'b';
+function MeAvatar({ size }) {
+  return h('svg', { width: size * .72, height: size, viewBox: '-30 -54 60 84', 'aria-hidden': true },
+    h('path', { d: starPath(5, 24, 12), style: { fill: 'var(--creature-sun)', stroke: 'var(--creature-sun)', strokeWidth: 8, strokeLinejoin: 'round' } }),
+    h('circle', { cx: -7, cy: -2, r: 5, fill: '#fff' }), h('circle', { cx: 7, cy: -2, r: 5, fill: '#fff' }), h('circle', { cx: -5.5, cy: -1.5, r: 2.4, style: { fill: 'var(--ink)' } }), h('circle', { cx: 8.5, cy: -1.5, r: 2.4, style: { fill: 'var(--ink)' } }),
+    h(Accessory, { g: MY_GROUP }));
+}
+/* Radio-Canada moderator: same robot for everyone, red/white like the logo */
+function RCBot() {
+  const R = '#D0021B', W = '#FBF6EE', ink = 'var(--ink)';
+  return h('g', { 'aria-hidden': true },
+    h('rect', { x: -26, y: -4, width: 6, height: 14, rx: 3, style: { fill: R, stroke: ink, strokeWidth: 1.4 } }),
+    h('rect', { x: 20, y: -4, width: 6, height: 14, rx: 3, style: { fill: R, stroke: ink, strokeWidth: 1.4 } }),
+    h('path', { d: 'M0 -21V-32', style: { stroke: ink, strokeWidth: 2.4, strokeLinecap: 'round' } }),
+    h('g', { transform: 'translate(0 -36)' },
+      h('circle', { r: 6.5, style: { fill: R, stroke: ink, strokeWidth: 1.4 } }),
+      [0, 60, 120].map(a => h('ellipse', { key: a, rx: 4.6, ry: 1.7, transform: `rotate(${a})`, style: { fill: W } }))),
+    h('rect', { x: -20, y: -21, width: 40, height: 46, rx: 13, style: { fill: W, stroke: R, strokeWidth: 3.2 } }),
+    h('rect', { x: -15, y: -12, width: 30, height: 17, rx: 8.5, style: { fill: R } }),
+    h('rect', { x: -10.5, y: -7, width: 7, height: 7, rx: 2.5, style: { fill: W } }),
+    h('rect', { x: 3.5, y: -7, width: 7, height: 7, rx: 2.5, style: { fill: W } }),
+    h('circle', { cx: -7, cy: -3.5, r: 1.8, style: { fill: ink } }), h('circle', { cx: 7, cy: -3.5, r: 1.8, style: { fill: ink } }),
+    h('path', { d: 'M-12 -17H12', style: { stroke: R, strokeWidth: 1.4, strokeLinecap: 'round', opacity: .5 } }),
+    h('g', { style: { fill: R, stroke: ink, strokeWidth: 1.2, strokeLinejoin: 'round' } },
+      h('path', { d: 'M-3.6 9L3.6 9L2.6 13.5L-2.6 13.5Z' }),
+      h('path', { d: 'M-2.6 13.5L2.6 13.5L5 22L0 25L-5 22Z' })));
+}
+const AV_SHAPES = ['star', 'spiky', 'blob', 'cloud', 'flower', 'arch'], AV_COLORS = ['var(--botticelli)', 'var(--powder-pink)', 'var(--sage)', 'var(--creature-sun)', 'var(--brand-red)', '#8FB4C9'];
+function Avatar({ name }) {
+  if (name === 'Toi') return h(MeAvatar, { size: 38 });
+  let n = 0; for (let i = 0; i < name.length; i++) n = (n * 31 + name.charCodeAt(i)) >>> 0;
+  const shape = AV_SHAPES[n % 6], color = AV_COLORS[(n >> 3) % 6], g = 'abc'[(n >> 5) % 3], narrow = (n >> 7) % 2;
+  return h('svg', { width: 34, height: 40, viewBox: '-30 -52 60 70', 'aria-hidden': true, style: { overflow: 'visible' } },
+    SHAPES[shape](color),
+    [-7.5, 7.5].map(ex => h('g', { key: ex }, h('ellipse', { cx: ex, cy: -1, rx: narrow ? 3.8 : 5.6, ry: narrow ? 7.8 : 6.8, style: { fill: '#fff' } }), h('circle', { cx: ex + 1.8, cy: -0.4, r: 2.9, style: { fill: 'var(--ink)' } }))),
+    h(Accessory, { g }));
+}
+function Person({ x, y, shape, color, eyes, dir = 1, walking, you, grp, mod }) {
+  const G = grp ? grpOf(grp) : null, dur = G ? G.t + 's' : undefined;
+  const ey = eyes === 'narrow' ? [3.8, 7.8] : [5.6, 6.8];
+  const leg = (sx, cls) => h('g', { className: walking ? cls : '', style: { animationDuration: dur } },
+    h('path', { d: `M${sx} -32C${sx} -22 ${sx + 1.5} -12 ${sx} -4`, style: { fill: 'none', stroke: 'var(--ink)', strokeWidth: 3.4, strokeLinecap: 'round' } }),
+    h('ellipse', { cx: sx + (sx < 0 ? -3 : 3), cy: -2.6, rx: 7, ry: 3.2, style: { fill: 'var(--ink)' } }));
+  return h('g', { transform: `translate(${x} ${y})` },
+    h('ellipse', { className: 'shadow', rx: 17, ry: 5 }),
+    mod && h('ellipse', { rx: 26, ry: 9, cy: 1, style: { fill: 'var(--brand-red)', fillOpacity: .3, stroke: 'var(--brand-red)', strokeWidth: 4 } }),
+    G && h('ellipse', { rx: 24, ry: 8, cy: 1, style: { fill: 'none', stroke: G.ring, strokeWidth: 3.2, opacity: .95 } }),
+    h('g', { className: walking ? 'hop' : '', style: { animationDuration: dur } },
+      h('g', { transform: `scale(${0.82 * dir} 0.82)` },
+        leg(-9, 'stepA'), leg(9, 'stepB'),
+        h('g', { transform: 'translate(0 -52)' }, mod ? h(RCBot) : SHAPES[shape](color),
+          !mod && [-7.5, 7.5].map(ex => h('g', { key: ex },
+            h('ellipse', { cx: ex, cy: -1, rx: ey[0], ry: ey[1], style: { fill: '#fff' } }),
+            h('circle', { cx: ex + 1.8, cy: -0.4, r: 2.9, style: { fill: 'var(--ink)' } }))),
+          G && h(Accessory, { g: G.id })))),
+    mod && h('g', null, h('rect', { className: 'mod-bg', x: -(mod.length * 3.3 + 17), y: 12, width: mod.length * 6.6 + 34, height: 16, rx: 8 }),
+      h('text', { className: 'mod-txt', x: 0, y: 23.5, textAnchor: 'middle' }, 'RC · ' + mod)),
+    you && h('g', null, h('rect', { className: 'you-bg', x: -17, y: -90, width: 34, height: 17, rx: 8.5 }),
+      h('text', { className: 'you-txt', x: 0, y: -78, textAnchor: 'middle' }, 'Vous')));
+}
+function Bubble({ x, y, text }) {
+  const w = Math.min(250, text.length * 6.4 + 22);
+  return h('g', { transform: `translate(${x} ${y - 70})` },
+    h('rect', { className: 'bubble-bg', x: -w / 2, y: -26, width: w, height: 28, rx: 14 }),
+    h('path', { className: 'bubble-bg', d: 'M-5 1l5 7 5-7z', style: { stroke: 'none' } }),
+    h('text', { className: 'bubble-txt', x: 0, y: -8, textAnchor: 'middle' }, text));
+}
+
+/* ---------- Map parts ---------- */
+const Cyl = ({ cx, cy, rx, ry, d, topClass, sideClass }) => h('g', null,
+  h('path', { className: sideClass, d: `M${cx - rx} ${cy}v${d}a${rx} ${ry} 0 0 0 ${2 * rx} 0v${-d}z` }),
+  h('ellipse', { className: topClass, cx, cy, rx, ry }));
+
+const Gem = ({ W }) => h('g', { transform: `translate(${W.CX} ${W.CY}) scale(.5 .26) translate(-352 -350)` }, h(Mark, { className: 'gem' }));
+/* v1 mark, kept so the earlier design can be shown again */
+const GemOld = ({ W }) => h('g', { transform: `translate(${W.CX} ${W.CY - 4})` },
+  h('ellipse', { className: 'gem', rx: 46, ry: 28 }),
+  h('ellipse', { className: 'gem', cy: -46, rx: 40, ry: 14 }), h('ellipse', { className: 'gem', cy: 46, rx: 40, ry: 14 }),
+  h('ellipse', { className: 'gem', cx: -72, rx: 20, ry: 30 }), h('ellipse', { className: 'gem', cx: 72, rx: 20, ry: 30 }),
+  [[-58, -38], [58, -38], [-58, 38], [58, 38]].map((q, i) => h('ellipse', { key: i, className: 'gem', cx: q[0], cy: q[1], rx: 18, ry: 10, style: { opacity: .8 } })),
+  h('ellipse', { className: 'gem', cx: -104, rx: 10, ry: 19, style: { opacity: .6 } }), h('ellipse', { className: 'gem', cx: 104, rx: 10, ry: 19, style: { opacity: .6 } }));
+
+function Room({ W, r, sel, onBody, onLabel, onEnter }) {
+  const style = { '--room': `var(--room-${r.id})`, '--on-room': `var(--on-room-${r.id})` };
+  const tr = useRef(null), [tl, setTl] = useState(r.name.length * 8);
+  useEffect(() => {
+    const m = () => { const t = tr.current; if (t && t.getComputedTextLength) { const l = t.getComputedTextLength(); if (l > 0) setTl(l); } };
+    m(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(m);
+  }, [r.name]);
+  const dg = String(r.online).length, w = 36 + tl + 16 + 12 + 5 + dg * 7.5 + 14, ty = -W.RY + 2, ix = -w / 2 + 36 + tl + 16;
+  const kd = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onLabel(r); } };
+  return h('g', { className: 'room' + (sel ? ' sel' : ''), style, role: 'button', tabIndex: 0, 'aria-label': r.name, onKeyDown: kd, onClick: e => { e.stopPropagation(); onBody(r); } },
+    h('g', { transform: `translate(${r.x} ${r.y})` },
+      h('g', { className: 'lift' },
+        [16, 12, 8, 4].map(o => h('path', { key: o, className: 'plat-side', d: r.d, transform: `translate(0 ${o})` })),
+        h('path', { className: 'plat-top', d: r.d }),
+        h('path', { className: 'plat-ring', d: r.dIn }),
+        h('path', { className: 'glow', d: r.d }),
+        sel && h('path', { className: 'pulse', d: r.d }),
+        h('g', { transform: `translate(0 ${ty})`, onClick: e => { e.stopPropagation(); onLabel(r); } },
+          h('rect', { className: 'tab-bg', x: -w / 2, y: -16, width: w, height: 32, rx: 10 }),
+          h('circle', { className: 'chipic', cx: -w / 2 + 18, cy: 0, r: 11 }),
+          h('g', { className: 'glyph', transform: `translate(${-w / 2 + 11} -7) scale(.58)` }, glyph(r.id)),
+          h('text', { ref: tr, className: 'tab-txt', x: -w / 2 + 36, y: 5 }, r.name),
+          h('g', { transform: `translate(${ix} -6.5) scale(.55)`, style: { color: 'var(--color-muted)' } }, glyph('user')),
+          h('text', { className: 'tab-n', x: ix + 17, y: 4.5 }, r.online)),
+        sel && h('g', { transform: `translate(0 ${ty + 32})`, onClick: e => { e.stopPropagation(); onEnter(r); } },
+          h('rect', { className: 'enter-bg', x: -36, y: -11, width: 72, height: 22, rx: 11 }),
+          h('text', { className: 'enter-txt', x: 0, y: 4, textAnchor: 'middle' }, 'Entrer ›')))));
+}
+
+/* ---------- Walking ---------- */
+function useWalker(start) {
+  const [pos, setPos] = useState(start), [walking, setWalking] = useState(false), [dir, setDir] = useState(1);
+  const posRef = useRef(start), job = useRef(null), raf = useRef(0);
+  const go = useCallback((pts, done) => {
+    job.current = { pts: pts.slice(), done };
+    if (raf.current) return;
+    setWalking(true);
+    let last = performance.now();
+    const tick = t => {
+      const dt = Math.min(0.05, (t - last) / 1000); last = t;
+      const j = job.current; if (!j) { raf.current = 0; setWalking(false); return; }
+      let rem = SPEED * dt, p = posRef.current;
+      while (rem > 0 && j.pts.length) {
+        const tg = j.pts[0], dx = tg.x - p.x, dy = tg.y - p.y, d = Math.hypot(dx, dy);
+        if (d <= rem) { p = { x: tg.x, y: tg.y }; j.pts.shift(); rem -= d; }
+        else { p = { x: p.x + dx / d * rem, y: p.y + dy / d * rem }; if (Math.abs(dx) > 0.5) setDir(dx > 0 ? 1 : -1); rem = 0; }
+      }
+      posRef.current = p; setPos(p);
+      if (!j.pts.length) { job.current = null; raf.current = 0; setWalking(false); j.done && j.done(p); return; }
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+  }, []);
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  return { pos, walking, dir, go };
+}
+const inEll = (p, c, rx, ry) => ((p.x - c.x) / rx) ** 2 + ((p.y - c.y) / ry) ** 2 <= 1;
+
+
+/* ---------- Roaming characters ---------- */
+const W_DEFS = [
+  { id: 'w1', g: 'b', name: 'Yuna', at: 'plaza', shape: 'blob', color: 'var(--creature-sun)', eyes: 'wide', lines: ['Quelle belle journée !', 'Je fais le tour des salles.'] },
+  { id: 'w2', g: 'a', name: 'Théo', at: 'plaza', shape: 'spiky', color: 'var(--botticelli)', eyes: 'narrow', lines: ['Tu as vu les défis ?', 'Je cherche Camille.'] },
+  { id: 'w3', g: 'c', name: 'Rosalie', at: 'forum', shape: 'cloud', color: 'var(--powder-pink)', eyes: 'wide', lines: ['Salut !', 'Un café virtuel ?'] },
+  { id: 'w4', g: 'a', name: 'Karim', at: 'test', shape: 'arch', color: 'var(--sage)', eyes: 'narrow', lines: ['Je file au labo.', 'Un test rapide, ça te dit ?'] },
+  { id: 'w5', g: 'b', name: 'Maya', at: 'creer', shape: 'flower', color: 'var(--brand-red)', eyes: 'wide', lines: ['J’ai une idée géniale !', 'Prête à créer.'] },
+  { id: 'w6', g: 'c', name: 'Émile', at: 'coulisses', shape: 'star', color: 'var(--chocolate)', eyes: 'narrow', lines: ['Chut, ça tourne…', 'Direction la régie.'] },
+];
+function useWanderers(W, active) {
+  const { CX, CY, PLAZA, RX, RY, ROOMS } = W;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const spot = at => {
+    if (at === 'plaza') { for (let i = 0; i < 12; i++) { const x = CX + rnd(-.62, .62) * PLAZA.rx, y = CY + rnd(-.5, .62) * PLAZA.ry; if (Math.abs(x - CX) > 50 || Math.abs(y - CY) > 36) return { x, y }; } return { x: CX - 100, y: CY + 50 }; }
+    const r = ROOMS.find(q => q.id === at); return { x: r.x + rnd(-.5, .5) * RX, y: r.y + rnd(-.1, .55) * RY };
+  };
+  const st = useRef(null);
+  if (!st.current) st.current = W_DEFS.map(d => ({ ...d, ...spot(d.at), dir: 1, walking: false, say: null, pts: [], wait: rnd(.5, 3) }));
+  const [list, setList] = useState(() => st.current.map(w => ({ ...w })));
+  useEffect(() => {
+    if (!active || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    let raf, last = performance.now();
+    const plan = w => {
+      const opts = ['plaza', 'plaza', ...ROOMS.map(r => r.id)].filter(o => o !== w.at), dest = opts[Math.floor(Math.random() * opts.length)], pts = [];
+      if (w.at !== 'plaza') pts.push(ROOMS.find(r => r.id === w.at).ent, { x: CX, y: CY + 56 });
+      if (dest !== 'plaza') pts.push({ x: CX, y: CY + 56 }, ROOMS.find(r => r.id === dest).ent);
+      pts.push(spot(dest)); w.at = dest; w.pts = pts;
+    };
+    const tick = t => {
+      const dt = Math.min(.05, (t - last) / 1000); last = t;
+      st.current.forEach(w => {
+        if (w.wait > 0) { w.wait -= dt; w.walking = false; if (w.wait <= 0) { w.say = null; if (!w.pts.length) plan(w); } return; }
+        if (!w.pts.length) { w.walking = false; w.wait = rnd(2.5, 6); w.say = Math.random() < .55 ? w.lines[Math.floor(Math.random() * w.lines.length)] : null; return; }
+        let rem = 58 * dt; w.walking = true;
+        while (rem > 0 && w.pts.length) {
+          const g = w.pts[0], dx = g.x - w.x, dy = g.y - w.y, d = Math.hypot(dx, dy);
+          if (d <= rem) { w.x = g.x; w.y = g.y; w.pts.shift(); rem -= d; } else { w.x += dx / d * rem; w.y += dy / d * rem; if (Math.abs(dx) > .5) w.dir = dx > 0 ? 1 : -1; rem = 0; }
+        }
+      });
+      setList(st.current.map(w => ({ ...w })));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [active]);
+  return list;
+}
+
+/* ---------- Panels ---------- */
+function Challenges({ onJoin }) {
+  const [c, setC] = useState([['Partager une ressource utile', 20, false], ['Présenter votre projet en 2 minutes', 35, false], ['Inviter un nouveau membre', 15, false]]);
+  return h('div', { className: 'list' }, c.map((x, k) => h('div', { key: k, className: 'card' + (x[2] ? ' act' : '') },
+    h('div', { className: 'row' }, h('b', { style: { flex: 1, fontSize: 14 } }, x[0]), h('span', { className: 'muted' }, '+' + x[1] + ' pts')),
+    h('button', { className: 'btn sm ghost', style: { marginTop: 8 }, disabled: x[2], onClick: () => { setC(c.map((y, j) => j === k ? [y[0], y[1], true] : y)); onJoin(x[0]); } }, x[2] ? 'Défi relevé' : 'Relever le défi'))));
+}
+function Screening() {
+  const vids = [['Une journée au studio', '5:20', 'Équipe de production'], ['Répétition générale', '3:48', 'Studio Nord'], ['Les ratés du tournage', '2:10', 'Camille R.']];
+  const [i, setI] = useState(0), [play, setPlay] = useState(false), [p, setP] = useState(0);
+  useEffect(() => { if (!play) return; const id = setInterval(() => setP(v => Math.min(100, v + 2)), 200); return () => clearInterval(id); }, [play]);
+  useEffect(() => { if (p >= 100) setPlay(false); }, [p]);
+  return h(React.Fragment, null,
+    h('div', { className: 'screen' },
+      h('button', { className: 'round', onClick: () => { if (p >= 100) setP(0); setPlay(!play); }, 'aria-label': play ? 'Pause' : 'Lecture' }, h(Icon, { id: play ? 'pause' : 'play', size: 22 })),
+      h('div', { className: 'bar', style: { position: 'absolute', left: 12, right: 12, bottom: 10 } }, h('i', { style: { width: p + '%', background: 'var(--on-room)' } }))),
+    h('p', { className: 'h3' }, vids[i][0]),
+    h('div', { className: 'list' }, vids.map((v, k) => h('button', { key: k, className: 'card' + (k === i ? ' act' : ''), style: { textAlign: 'left' }, onClick: () => { setI(k); setP(0); setPlay(true); } },
+      h('div', { className: 'row' }, h('b', { style: { flex: 1, fontSize: 14 } }, v[0]), h('span', { className: 'muted' }, v[1])), h('span', { className: 'muted' }, v[2])))));
+}
+function Poll() {
+  const [o, setO] = useState([['Une nouvelle carte', 18], ['Les messages vocaux', 12], ['Des salles thématiques', 21]]);
+  const [v, setV] = useState(null);
+  const tot = o.reduce((s, x) => s + x[1], 0);
+  return h(React.Fragment, null, h('p', { className: 'h3' }, 'Quelle nouveauté tester en premier ?'),
+    h('div', { className: 'list' }, o.map((x, k) => h('button', { key: k, className: 'card' + (v === k ? ' act' : ''), style: { textAlign: 'left' }, disabled: v !== null,
+      onClick: () => { setV(k); setO(o.map((y, j) => j === k ? [y[0], y[1] + 1] : y)); } },
+      h('div', { className: 'row' }, h('span', { style: { flex: 1, fontSize: 14 } }, x[0]), v !== null && h('b', null, Math.round(x[1] / tot * 100) + ' %')),
+      v !== null && h('div', { className: 'bar', style: { marginTop: 6 } }, h('i', { style: { width: x[1] / tot * 100 + '%' } }))))),
+    h('p', { className: 'muted' }, v === null ? tot + ' votes. Choisissez une option.' : 'Merci, votre vote est compté.'));
+}
+function Forum() {
+  const [m, setM] = useState([['Camille', 'Quelqu’un a vu la démo de ce matin ?'], ['Noah', 'Oui, très clair. Merci à l’équipe !']]);
+  const [t, setT] = useState('');
+  const send = e => { e.preventDefault(); if (!t.trim()) return; const txt = t.trim(); setM(x => [...x, ['Vous', txt]]); setT(''); setTimeout(() => setM(x => [...x, ['Noah', 'Bonne idée, on en reparle ici.']]), 1100); };
+  return h(React.Fragment, null,
+    h('div', { className: 'chat' }, m.map((x, k) => h('div', { key: k, className: 'msg' + (x[0] === 'Vous' ? ' me' : '') }, h('small', null, x[0]), x[1]))),
+    h('form', { className: 'row', onSubmit: send }, h('input', { id: 'forum-in', className: 'in', value: t, onChange: e => setT(e.target.value), placeholder: 'Écrire un message…', 'aria-label': 'Message' }), h('button', { className: 'btn sm', type: 'submit' }, 'Envoyer')));
+}
+function Workshop() {
+  const cols = ['var(--powder-pink)', 'var(--botticelli)', 'var(--linen)', 'color-mix(in srgb, var(--sage) 40%, var(--linen))'];
+  const [n, setN] = useState(['Une carte des compétences', 'Rencontres du jeudi', 'Guide d’accueil illustré']);
+  const [t, setT] = useState('');
+  const add = e => { e.preventDefault(); if (!t.trim()) return; setN([...n, t.trim()]); setT(''); };
+  return h(React.Fragment, null, h('div', { className: 'notes' }, n.map((x, k) => h('div', { key: k, className: 'note', style: { background: cols[k % 4], color: 'var(--chocolate)' } }, x))),
+    h('form', { className: 'row', onSubmit: add }, h('input', { id: 'idea-in', className: 'in', value: t, onChange: e => setT(e.target.value), placeholder: 'Ajouter une idée…', 'aria-label': 'Nouvelle idée' }), h('button', { className: 'btn sm', type: 'submit' }, 'Coller')));
+}
+function Feedback({ onSent }) {
+  const [s, setS] = useState(0), [t, setT] = useState('');
+  return h('form', { className: 'list', onSubmit: e => { e.preventDefault(); if (!s) return; onSent(); setS(0); setT(''); } },
+    h('p', { className: 'h3' }, 'Comment trouvez-vous Parlez jeunes ?'),
+    h('div', { className: 'score' }, [1, 2, 3, 4, 5].map(n => h('button', { key: n, type: 'button', 'aria-pressed': s === n, onClick: () => setS(n) }, n))),
+    h('textarea', { id: 'avis-txt', className: 'in', rows: 4, value: t, onChange: e => setT(e.target.value), placeholder: 'Un commentaire, une idée, un bogue ?', 'aria-label': 'Commentaire' }),
+    h('button', { className: 'btn', type: 'submit', disabled: !s, style: { opacity: s ? 1 : .55 } }, 'Envoyer mon avis'));
+}
+function Rewards({ visited, lvl }) {
+  const b = [['Premier pas', 'Vous avez rejoint la communauté.', true], ['Curieux', 'Visitez 3 salles.', visited >= 3], ['Explorateur', 'Visitez les 5 salles.', visited >= 5], ['Niveau 20', 'Atteignez le niveau 20.', lvl >= 20]];
+  return h('div', { className: 'list' }, h('p', { className: 'muted' }, visited + ' salle' + (visited > 1 ? 's' : '') + ' visitée' + (visited > 1 ? 's' : '') + ' sur 5.'),
+    b.map((x, k) => h('div', { key: k, className: 'card badge' + (x[2] ? '' : ' lock') }, h('span', { className: 'ic' }, h(Icon, { id: 'trophy', size: 20 })),
+      h('div', null, h('b', { style: { fontSize: 14 } }, x[0]), h('div', { className: 'muted' }, x[1])))));
+}
+
+function Panel({ id, onBack, ctx, W }) {
+  const r = W.ROOMS.find(q => q.id === id);
+  const special = { avis: ['Avis', 'Dites-nous ce que vous pensez de la communauté.', 'avis'], recompenses: ['Récompenses', 'Vos badges et votre progression.', 'trophy'] }[id];
+  const style = { '--room': r ? `var(--room-${r.id})` : 'var(--color-accent)', '--on-room': r ? `var(--on-room-${r.id})` : '#3F2214' };
+  const body = { defis: h(Challenges, { onJoin: ctx.onJoin }), creer: h(Workshop), coulisses: h(Screening), forum: h(Forum), test: h(Poll),
+    avis: h(Feedback, { onSent: ctx.onSent }), recompenses: h(Rewards, { visited: ctx.visited, lvl: ctx.lvl }) }[id];
+  return h('aside', { className: 'panel', style, 'aria-label': r ? r.name : special[0] },
+    h('div', { className: 'p-head' }, h('span', { className: 'p-badge' }, h(Icon, { id: r ? r.id : special[2], size: 16 }), r ? r.online + ' en ligne' : 'Mon compte'),
+      h('h2', null, r ? r.name : special[0]), h('p', null, r ? r.desc : special[1])),
+    h('div', { className: 'p-body' }, body),
+    h('div', { className: 'p-foot' }, h('button', { className: 'btn', onClick: onBack }, r ? 'Retour à la place centrale' : 'Fermer')));
+}
+
+/* ---------- Test section (full page, v3) ---------- */
+const IMG = {
+ "bus": "images/bus.jpg",
+ "cat": "images/cat.jpg",
+ "piano": "images/piano.jpg",
+ "coffee": "images/coffee.jpg",
+ "dog": "images/dog.jpg",
+ "bridge": "images/bridge.jpg",
+ "news": "images/news.jpg",
+ "metro": "images/metro.jpg",
+ "hood": "images/hood.jpg",
+ "homework": "images/homework.jpg",
+ "festival": "images/festival.jpg",
+ "recipe": "images/recipe.jpg",
+ "cegep": "images/cegep.jpg",
+ "bike": "images/bike.jpg",
+ "quiz": "images/quiz.webp",
+ "listen": "images/listen.webp",
+ "app": "images/app.webp",
+ "interview": "images/interview.webp",
+ "show": "images/show.webp",
+ "notif": "images/notif.webp",
+ "pref": "images/pref.webp",
+ "balado": "images/balado.webp",
+ "geo": "images/geo.webp"
+};
+const TEST_IMG = { 'Nouvelle refonte des plateformes de quiz auprès des 18-24 ans': 'quiz', 'Habitudes d’écoute : comment découvrez-vous du contenu audio ?': 'listen', 'La nouvelle page d’accueil de l’application mobile de Radio-Canada': 'app', 'Dans l’oreille des jeunes : l’information locale en question': 'interview', 'Quelle émission vous ressemble ? Prototype de quiz de découverte': 'show', 'Notifications : à quel moment voulez-vous être informé ?': 'notif', 'Préférences de lecture des balados': 'pref', 'Connaissez-vous votre région ? Quiz pilote': 'geo', 'ICI Musique : premières impressions de la nouvelle appli': 'balado', 'La nouvelle page d’accueil de l’application mobile de Radio-Canada': 'app' };
+const CR_IMG = { c1: 'news', c2: 'metro', c3: 'hood', c4: 'homework', c5: 'festival', c6: 'recipe', m1: 'cegep', m2: 'bike' };
+const SHOT_IMG = { s1: 'bus', s2: 'cat', s3: 'piano', s4: 'coffee', s5: 'dog', s6: 'bridge' };
+const TYPE_COLOR = { 'Quiz': 'var(--botticelli)', 'Sondage': 'var(--sage)', 'Test d’usage': 'var(--brand-red)', 'Entrevue': 'var(--powder-pink)' };
+const TYPE_ON = { 'Quiz': 'var(--ink)', 'Sondage': '#fff', 'Test d’usage': '#fff', 'Entrevue': 'var(--ink)' };
+const TYPE_ICON = { 'Quiz': 'test', 'Sondage': 'defis', 'Test d’usage': 'coulisses', 'Entrevue': 'forum' };
+const FILTERS = ['Tous', 'Quiz', 'Sondage', 'Test d’usage', 'Entrevue'];
+const MONTH = [
+  { type: 'Quiz', title: 'Nouvelle refonte des plateformes de quiz auprès des 18-24 ans', time: '4 min de lecture' },
+  { type: 'Sondage', title: 'Habitudes d’écoute : comment découvrez-vous du contenu audio ?', time: '3 min de lecture' },
+  { type: 'Test d’usage', title: 'La nouvelle page d’accueil de l’application mobile de Radio-Canada', time: '6 min de lecture' },
+  { type: 'Entrevue', title: 'Dans l’oreille des jeunes : l’information locale en question', time: '8 min de lecture' },
+  { type: 'Quiz', title: 'Quelle émission vous ressemble ? Prototype de quiz de découverte', time: '4 min de lecture' },
+  { type: 'Sondage', title: 'Notifications : à quel moment voulez-vous être informé ?', time: '3 min de lecture' },
+];
+const DONE0 = [
+  { type: 'Test d’usage', title: 'La nouvelle page d’accueil de l’application mobile de Radio-Canada', time: '5 min de lecture' },
+  { type: 'Sondage', title: 'Préférences de lecture des balados', time: '2 min de lecture' },
+  { type: 'Quiz', title: 'Connaissez-vous votre région ? Quiz pilote', time: '4 min de lecture' },
+];
+const ITEMS0 = [
+  { id: 1, type: 'Quiz', icon: 'test', tag: 'Test · 18-24 ans', kind: 'Question', title: 'Nouvelle refonte des plateformes de quiz auprès des 18-24 ans', done: 3, total: 5, minPer: 1.5, pts: 40 },
+  { id: 2, type: 'Quiz', icon: 'forum', tag: 'Test · 18-24 ans', kind: 'Question', title: 'ICI Musique : premières impressions de la nouvelle appli', done: 1, total: 4, minPer: 1, pts: 30 },
+  { id: 3, type: 'Test d’usage', icon: 'coulisses', tag: 'Test d’usage', kind: 'Tâche', title: 'La nouvelle page d’accueil de l’application mobile de Radio-Canada', done: 2, total: 5, minPer: 1.7, pts: 35 },
+];
+function Ring({ pct, size, sw, track, color, txt, fs }) {
+  const r = (size - sw) / 2, c = 2 * Math.PI * r, m = size / 2;
+  return h('svg', { width: size, height: size, viewBox: `0 0 ${size} ${size}`, role: 'img', 'aria-label': pct + ' %', style: { flex: 'none' } },
+    h('circle', { cx: m, cy: m, r, fill: 'none', strokeWidth: sw, style: { stroke: track } }),
+    h('circle', { cx: m, cy: m, r, fill: 'none', strokeWidth: sw, strokeLinecap: 'round', strokeDasharray: c, strokeDashoffset: c * (1 - pct / 100), transform: `rotate(-90 ${m} ${m})`, style: { stroke: color, transition: 'stroke-dashoffset .5s' } }),
+    h('text', { x: m, y: m + fs * 0.35, textAnchor: 'middle', style: { fill: txt, font: `600 ${fs}px var(--font-display)` } }, pct + '%'));
+}
+function Cards({ list, onPick, started }) {
+  return h('div', { className: 'tp-grid' }, list.map(p => h(onPick ? 'button' : 'div', { key: p.title, className: 'tp-card', onClick: onPick ? () => onPick(p) : undefined },
+    h('div', { className: 'tp-img', style: { '--c': TYPE_COLOR[p.type] } }, TEST_IMG[p.title] ? h('img', { className: 'ph-ill', src: IMG[TEST_IMG[p.title]], alt: '' }) : h(Icon, { id: TYPE_ICON[p.type], size: 34 }), !TEST_IMG[p.title] && h('small', null, 'image placeholder')),
+    h('div', { className: 'tp-meta' }, h('span', { className: 'tp-type' }, p.type + (started && started.includes(p.title) ? ' · En cours' : '')), h('b', null, p.title), h('span', { className: 'tp-time' }, p.time)))));
+}
+const PROJ = {
+  'Quiz': { pro: ['Camille Tremblay', 'Conceptrice UX, Numérique'],
+    desc: 'Nous repensons nos plateformes de quiz pour mieux rejoindre les 18-24 ans. Ce prototype présente une partie complète de trois questions.',
+    validate: 'Les questions sont-elles claires, le ton vous parle-t-il et la rétroaction vous donne-t-elle envie de rejouer ?',
+    task: 'Jouez au quiz, puis sélectionnez tout texte (question, choix, rétroaction) qui vous semble confus, trop long ou qui sonne faux, et suggérez un changement.',
+    quiz: [
+      { q: 'Quelle est la capitale du Canada ?', o: ['Toronto', 'Ottawa', 'Montréal', 'Québec'], c: 1, why: 'Ottawa est la capitale fédérale depuis 1866, à la frontière de l’Ontario et du Québec.' },
+      { q: 'En quelle année la Société Radio-Canada a-t-elle été créée ?', o: ['1926', '1936', '1946', '1956'], c: 1, why: 'La Société Radio-Canada a été créée en 1936. Elle a lancé ses premières émissions de télévision en 1952.' },
+      { q: 'Quel fleuve borde la ville de Québec ?', o: ['Le Saint-Laurent', 'L’Outaouais', 'Le Saguenay'], c: 0, why: 'Le Saint-Laurent borde la ville de Québec, dont le nom viendrait d’un mot algonquin signifiant « là où le fleuve se rétrécit ».' }] },
+  'Sondage': { pro: ['Samuel Gagnon', 'Analyste de l’audience'],
+    desc: 'Ce sondage éclair sert à comprendre comment les 18-24 ans découvrent du contenu audio au quotidien et ce qui les fait revenir.',
+    validate: 'Les questions sont-elles faciles à comprendre et les choix de réponse couvrent-ils votre réalité ?',
+    task: 'Répondez au sondage, puis annotez toute formulation ambiguë, tout choix manquant ou toute question trop longue.',
+    quiz: [
+      { q: 'Au cours des sept derniers jours, comment avez-vous surtout écouté du contenu audio ?', o: ['Balados', 'Radio en direct', 'Plateformes de musique', 'Je n’en ai pas écouté'], why: 'Merci ! Cette réponse nous aide à comprendre vos habitudes.' },
+      { q: 'Je trouve facilement de nouvelles émissions qui m’intéressent.', o: ['Tout à fait d’accord', 'Plutôt d’accord', 'Plutôt en désaccord', 'Pas du tout d’accord'], why: 'Merci ! Votre perception de la découverte compte beaucoup pour nous.' },
+      { q: 'Qu’est-ce qui vous ferait revenir plus souvent ?', o: ['Des recommandations personnalisées', 'Des épisodes plus courts', 'Des notifications utiles'], why: 'Merci ! Dernière question, vous y êtes presque.' }] },
+  'Test d’usage': { pro: ['Inès Bouchard', 'Designer d’interaction'],
+    desc: 'Nous mettons à l’épreuve une nouvelle navigation pour vérifier qu’on trouve rapidement quoi regarder, sans mode d’emploi.',
+    validate: 'Savez-vous toujours où vous êtes et que faire ensuite ? Les libellés des menus sont-ils compréhensibles ?',
+    task: 'Imaginez chaque situation, choisissez votre premier réflexe, puis annotez les libellés ou consignes qui vous ont fait hésiter.',
+    quiz: [
+      { q: 'Vous voulez reprendre la série commencée hier. Où cliquez-vous en premier ?', o: ['« Reprendre » sur l’accueil', '« Ma liste » dans le menu', 'La loupe de recherche', 'Je ne sais pas'], why: 'Merci ! Votre premier réflexe est ce que nous cherchons à comprendre.' },
+      { q: 'Vous cherchez quelque chose de nouveau à regarder ce soir. Quelle section ouvrez-vous ?', o: ['« Découvrir pour vous »', '« Nouveautés »', '« Catégories »'], why: 'Merci ! Les libellés de section sont au cœur de ce test.' },
+      { q: 'Vous voulez revenir à l’accueil. Que faites-vous ?', o: ['Je touche le logo', 'J’utilise le bouton de retour', 'J’ouvre le menu'], why: 'Merci ! Dernière situation terminée.' }] },
+  'Entrevue': { pro: ['Léa Fortin', 'Journaliste, Information régionale'],
+    desc: 'Nous préparons une série d’entrevues sur la place de l’information locale chez les jeunes adultes. Aidez-nous à peaufiner le guide de discussion.',
+    validate: 'Les questions sont-elles naturelles, sans jargon, et vous donneraient-elles envie de raconter votre expérience ?',
+    task: 'Répondez comme en entrevue, puis annotez les questions qui vous semblent orientées, floues ou intrusives.',
+    quiz: [
+      { q: 'Comment avez-vous appris la dernière nouvelle locale qui vous a marqué ?', o: ['Un réseau social', 'Un proche', 'Un média régional', 'Je ne suis pas l’actualité locale'], why: 'Merci ! Nous creuserons ce point lors de l’entrevue.' },
+      { q: 'Selon vous, qui devrait couvrir l’actualité de votre quartier ?', o: ['Les médias locaux', 'La municipalité', 'Les citoyens eux-mêmes'], why: 'Merci ! Chaque point de vue nous aide à orienter la discussion.' },
+      { q: 'Seriez-vous prêt·e à participer à une entrevue de 20 minutes ?', o: ['Oui', 'Peut-être, selon le sujet', 'Non'], why: 'Merci ! Votre réponse guidera la suite de la recherche.' }] },
+};
+function ProjectPage({ it, onPublish, onToast, onBack }) {
+  const d = PROJ[it.type] || PROJ['Quiz'], Q = d.quiz, n = Q.length;
+  const [started, setStarted] = useState(false), [cur, setCur] = useState(0), [pick, setPick] = useState({}), [chk, setChk] = useState({}), [fin, setFin] = useState(false);
+  const [anns, setAnns] = useState([]), [active, setActive] = useState(null), [sel, setSel] = useState(null), [gen, setGen] = useState('');
+  const box = useRef(null), nid = useRef(0);
+  useEffect(() => {
+    const on = () => {
+      const g = window.getSelection();
+      if (!g || g.rangeCount === 0 || g.isCollapsed || !box.current) return setSel(null);
+      const r = g.getRangeAt(0), el = x => (x.nodeType === 1 ? x : x.parentElement);
+      const a = el(r.startContainer) && el(r.startContainer).closest('[data-k]'), b = el(r.endContainer) && el(r.endContainer).closest('[data-k]');
+      if (!a || a !== b || !box.current.contains(a)) return setSel(null);
+      const pre = document.createRange(); pre.selectNodeContents(a); pre.setEnd(r.startContainer, r.startOffset);
+      const s0 = pre.toString().length, e0 = s0 + r.toString().length;
+      if (e0 <= s0 || !r.toString().trim()) return setSel(null);
+      const rc = r.getBoundingClientRect ? r.getBoundingClientRect() : { left: 0, top: 40, width: 0 }, bc = box.current.getBoundingClientRect();
+      setSel({ k: a.getAttribute('data-k'), w: a.getAttribute('data-w'), qi: +a.getAttribute('data-qi'), s: s0, e: e0, q: a.textContent.slice(s0, e0), x: rc.left - bc.left + rc.width / 2, y: rc.top - bc.top - 40 });
+    };
+    document.addEventListener('selectionchange', on);
+    return () => document.removeEventListener('selectionchange', on);
+  }, []);
+  const add = () => {
+    if (!sel) return;
+    if (anns.some(a => a.k === sel.k && sel.s < a.e && sel.e > a.s)) { onToast('Ce passage est déjà annoté.'); return; }
+    const a = { id: ++nid.current, n: anns.length ? Math.max(...anns.map(x => x.n)) + 1 : 1, k: sel.k, w: sel.w, qi: sel.qi, s: sel.s, e: sel.e, q: sel.q, c: '' };
+    setAnns([...anns, a]); setActive(a.id); setSel(null);
+    try { window.getSelection().removeAllRanges(); } catch (e) {}
+    setTimeout(() => { const t = document.getElementById('ann-' + a.id); if (t) t.focus(); }, 30);
+  };
+  const setC = (id, c) => setAnns(anns.map(a => (a.id === id ? { ...a, c } : a)));
+  const seg = (k, text) => {
+    const list = anns.filter(a => a.k === k).sort((a, b) => a.s - b.s), out = []; let at = 0;
+    list.forEach(a => { if (a.s > at) out.push(text.slice(at, a.s)); out.push(h('mark', { key: a.id, className: 'ann' + (a.id === active ? ' on' : ''), 'data-n': a.n, onClick: e => { e.stopPropagation(); setActive(a.id); const t = document.getElementById('ann-' + a.id); if (t) t.focus(); } }, text.slice(a.s, a.e))); at = a.e; });
+    out.push(text.slice(at)); return out;
+  };
+  const at = (k, w, qi) => ({ 'data-k': k, 'data-w': w, 'data-qi': qi });
+  const q = Q[cur], L = 'ABCD', hasKey = q.c !== undefined, done = chk[cur], mine = pick[cur];
+  const choose = i => { const g = window.getSelection(); if (done || (g && !g.isCollapsed)) return; setPick({ ...pick, [cur]: i }); };
+  const total = Q.filter(x => x.c !== undefined).length, score = Q.filter((x, i) => x.c !== undefined && pick[i] === x.c).length;
+  const reset = () => { setCur(0); setPick({}); setChk({}); setFin(false); };
+  const ok = fin;
+  return h('main', { className: 'pj' },
+    h('button', { className: 'tp-back', onClick: onBack }, h(Icon, { id: 'arrow', size: 16 }), 'Retour aux projets'),
+    h('section', { className: 'pj-card pj-head' },
+      h('div', null, h('div', { className: 'tp-eyebrow' }, it.type), h('h1', null, it.title),
+        h('div', { className: 'pj-pro' }, h('span', { className: 'pj-av', 'aria-hidden': true }, d.pro[0][0]), h('div', null, h('b', null, d.pro[0]), h('small', null, d.pro[1]))),
+        h('p', null, h('b', null, 'Description du projet : '), d.desc),
+        h('p', null, h('b', null, 'Ce qu’on veut valider : '), d.validate),
+        h('p', null, h('b', null, 'Votre tâche : '), d.task)),
+      h('div', { className: 'pj-img', style: { '--c': TYPE_COLOR[it.type] } }, TEST_IMG[it.title] ? h('img', { className: 'ph-ill', src: IMG[TEST_IMG[it.title]], alt: '' }) : h(Icon, { id: TYPE_ICON[it.type], size: 44 }), !TEST_IMG[it.title] && h('small', null, 'image placeholder'))),
+    h('div', { className: 'pj-body' },
+      h('section', { className: 'pj-card pj-col pj-test', 'aria-label': 'Quiz du projet' },
+        h('h2', null, it.type === 'Quiz' ? 'Quiz du projet' : 'Parcours de test'),
+        h('span', { className: 'muted' }, 'Répondez, puis sélectionnez un texte et cliquez sur « Annoter » pour suggérer un changement.'),
+        started ? h('div', { className: 'qz', ref: box },
+          fin ? h('div', { className: 'qz-end' },
+            h('span', { className: 'tp-eyebrow' }, 'Terminé'),
+            total ? h('span', { className: 'big' }, score + ' / ' + total) : h('span', { className: 'big' }, 'Merci !'),
+            h('p', { className: 'muted', style: { margin: 0 } }, total ? (score === total ? 'Sans faute !' : 'Belle partie !') + ' Ajoutez vos commentaires, puis publiez.' : 'Vos réponses sont notées. Ajoutez vos commentaires, puis publiez.'),
+            h('button', { className: 'pj-btn', onClick: reset }, 'Recommencer'))
+          : h(React.Fragment, null,
+            h('div', { className: 'qz-top' }, h('span', null, 'Question ' + (cur + 1) + ' sur ' + n), h('div', { className: 'qz-bar' }, h('i', { style: { width: ((cur + (done ? 1 : 0)) / n * 100) + '%' } }))),
+            h('h3', Object.assign({ className: 'qz-q' }, at('q' + cur, 'Question ' + (cur + 1) + ' · énoncé', cur)), seg('q' + cur, q.q)),
+            h('div', { className: 'qz-opts', role: 'radiogroup', 'aria-label': 'Choix de réponse' }, q.o.map((o, i) => {
+              const cls = 'qz-opt' + (done ? ' locked' : '') + (done && hasKey && i === q.c ? ' ok' : '') + (done && hasKey && mine === i && i !== q.c ? ' bad' : '');
+              return h('div', { key: cur + '-' + i, className: cls, role: 'radio', 'aria-checked': mine === i, tabIndex: 0, onClick: () => choose(i), onKeyDown: e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); choose(i); } } },
+                h('span', { className: 'qz-l' }, done && hasKey && i === q.c ? '✓' : done && hasKey && mine === i ? '✗' : L[i]),
+                h('span', at('o' + cur + '_' + i, 'Question ' + (cur + 1) + ' · choix ' + L[i], cur), seg('o' + cur + '_' + i, o)));
+            })),
+            done && h('div', { className: 'qz-fb', role: 'status' }, h('b', null, hasKey ? (mine === q.c ? 'Bonne réponse !' : 'Pas tout à fait.') : 'Merci !'),
+              h('span', at('f' + cur, 'Question ' + (cur + 1) + ' · rétroaction', cur), seg('f' + cur, q.why))),
+            h('div', { className: 'pj-acts', style: { justifyContent: 'flex-end' } },
+              !done ? h('button', { className: 'pj-btn main', disabled: mine === undefined, onClick: () => setChk({ ...chk, [cur]: true }) }, 'Valider ma réponse')
+                : h('button', { className: 'pj-btn main', onClick: () => (cur + 1 >= n ? setFin(true) : setCur(cur + 1)) }, cur + 1 >= n ? 'Voir le résultat' : 'Question suivante'))),
+          sel && h('button', { className: 'pj-pop', style: { left: Math.max(50, Math.min(sel.x, (box.current ? box.current.clientWidth : 400) - 50)), top: Math.max(4, sel.y) }, onMouseDown: e => e.preventDefault(), onClick: add }, 'Annoter')) : h('button', { className: 'pj-btn main pj-start', onClick: () => setStarted(true) }, h(Icon, { id: 'play', size: 14 }), 'Tester le projet'),
+        started && h('div', { className: 'pj-acts' },
+          h('button', { className: 'pj-btn', disabled: !sel, onMouseDown: e => e.preventDefault(), onClick: add }, 'Annoter la sélection'),
+          h('button', { className: 'pj-btn', disabled: !anns.length, onClick: () => { setAnns([]); setActive(null); } }, 'Tout effacer'))),
+      h('section', { className: 'pj-card pj-col', 'aria-label': 'Commentaires' },
+        h('h2', null, 'Laissez vos commentaires ici :'),
+        anns.length ? h('div', { className: 'pj-anns' }, anns.map(a => h('div', { key: a.id, className: 'pj-ann' + (a.id === active ? ' on' : ''), onClick: () => { setActive(a.id); if (fin) setFin(false); setCur(a.qi); } },
+          h('div', { className: 'pj-ann-h' }, h('span', null, h('span', { className: 'pj-n' }, '#' + a.n), ' ', h('small', null, a.w)), h('button', { className: 'pj-x', onClick: e => { e.stopPropagation(); setAnns(anns.filter(x => x.id !== a.id)); } }, 'Retirer')),
+          h('q', null, a.q),
+          h('textarea', { id: 'ann-' + a.id, className: 'in', rows: 2, value: a.c, onFocus: () => setActive(a.id), onChange: e => setC(a.id, e.target.value), placeholder: 'Quel changement suggérez-vous ?', 'aria-label': 'Commentaire de l’annotation ' + a.n }))))
+          : h('span', { className: 'muted' }, 'Aucune annotation pour l’instant. Vos suggestions sur les textes du quiz apparaîtront ici.'),
+        h('label', { className: 'muted', htmlFor: 'pj-gen' }, 'Commentaire général'),
+        h('textarea', { id: 'pj-gen', className: 'in', rows: 4, value: gen, onChange: e => setGen(e.target.value), placeholder: 'Zone de texte pour écrire' }),
+        h('div', { className: 'pj-foot' },
+          !ok && h('span', { className: 'muted', style: { alignSelf: 'center' } }, 'Terminez le quiz pour publier.'),
+          h('button', { className: 'pj-btn', onClick: () => onToast('Brouillon gardé pour cette séance.') }, 'Enregistrer le brouillon'),
+          h('button', { className: 'pj-btn main', disabled: !ok, onClick: () => onPublish(it, anns.length, anns.filter(a => a.c.trim()).map(a => a.c.trim()).concat(gen.trim() ? [gen.trim()] : [])) }, 'Publier')))));
+}
+const STEPS = [['Reçu', 'Nous avons bien reçu ton avis. Rien n’a encore été fait de notre côté.'], ['Consulté', 'L’équipe a commencé à examiner ton avis.'], ['Exploré', 'Ton avis est utilisé : l’équipe a commencé à travailler sur des modifications.'], ['Mis en action', 'Nous avons modifié le contenu ou tenu compte de ton avis.']];
+const p2 = x => String(x).padStart(2, '0');
+const addDays = (str, n) => { const a = str.split('/').map(Number), t = new Date(a[2], a[1] - 1, a[0] + n); return p2(t.getDate()) + '/' + p2(t.getMonth() + 1) + '/' + t.getFullYear(); };
+const todayStr = () => { const t = new Date(); return p2(t.getDate()) + '/' + p2(t.getMonth() + 1) + '/' + t.getFullYear(); };
+const mkFb = (id, title, st, date, comments) => ({ id, title, st, date, comments, dates: [0, 4, 9, 16].slice(0, st + 1).map(n => addDays(date, n)) });
+const FB0 = [
+  mkFb(1, 'Nouvelle refonte des plateformes de quiz auprès des 18-24 ans', 0, '18/11/2026', ['Les questions sont claires, mais le chronomètre m’a mis la pression dès la première.', 'J’aimerais voir mon score à la fin sans devoir cliquer deux fois.', 'Le bouton « Passer » est trop près de « Valider ».']),
+  mkFb(2, 'ICI Musique : premières impressions de la nouvelle appli', 0, '12/11/2026', ['La recherche est rapide, mais je ne trouve pas mes listes de lecture.']),
+  mkFb(3, 'La nouvelle page d’accueil de l’application mobile de Radio-Canada', 2, '23/10/2026', ['Je cherche toujours par genre, pas par titre. Un filtre visible aiderait.', 'Les vignettes se ressemblent trop quand on défile vite.']),
+  mkFb(4, 'Alertes de nouvelles : trop, pas assez ou juste ce qu’il faut ?', 1, '19/10/2026', ['Une alerte par jour pour les nouvelles locales, ce serait parfait.']),
+  mkFb(5, 'Quiz Info : un chronomètre que l’on peut désactiver', 3, '14/09/2026', ['Le chronomètre m’empêche de réfléchir. Un mode sans limite de temps serait bienvenu.']),
+  mkFb(6, 'Résultats détaillés à la fin des quiz Jeunesse', 3, '30/09/2026', ['À la fin, je veux savoir quelles réponses j’ai ratées et pourquoi.']),
+  mkFb(7, 'Parcours d’accueil d’ICI Musique pour les nouveaux utilisateurs', 3, '02/10/2026', ['Je ne savais pas par où commencer. Trois suggestions au départ m’auraient suffi.']),
+];
+const qt = c => '« ' + c + ' »';
+function FbCard({ f, onOpen }) {
+  return h('button', { className: 'fb-card', onClick: () => onOpen(f) },
+    h('div', { className: 'fb-top' }, h('span', { className: 'fb-chip st-' + f.st }, STEPS[f.st][0]), f.comments.slice(0, 2).map((c, i) => h('span', { key: i, className: 'fb-bub' }, qt(c)))),
+    h('div', { className: 'fb-meta' }, h('b', null, f.title), h('span', { className: 'tp-time' }, f.date)));
+}
+function FeedbackPage({ fb, onBack }) {
+  const [d, setD] = useState(null), [out, setOut] = useState(false), [filt, setFilt] = useState('Tous'), [fOpen, setFOpen] = useState(false);
+  const close = () => { if (out) return; setOut(true); setTimeout(() => { setD(null); setOut(false); }, 260); };
+  useEffect(() => { if (!d) return; const k = e => { if (e.key === 'Escape') close(); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); });
+  const follow = fb.filter(f => f.st < 3), honor = fb.filter(f => f.st === 3);
+  const shown = follow.filter(f => filt === 'Tous' || STEPS[f.st][0] === filt);
+  return h('main', { className: 'fb' },
+    h('button', { className: 'tp-back', onClick: onBack }, h(Icon, { id: 'arrow', size: 16 }), 'Retour aux projets'),
+    h('header', null,
+      h('div', { className: 'fb-head' },
+        h('div', null, h('div', { className: 'tp-eyebrow' }, 'Panel Radio-Canada'), h('h1', null, 'Vos avis'), h('span', { className: 'muted' }, follow.length + ' avis en suivi · ' + honor.length + ' mis en action')),
+        h('button', { className: 'tp-filter', 'aria-expanded': fOpen, onClick: () => setFOpen(!fOpen) }, 'Filtrer' + (filt !== 'Tous' ? ' · ' + filt : ''), h(Icon, { id: 'filter', size: 18 }))),
+      h('div', { className: 'fb-legend' }, 'Suivi :', STEPS.map((x, i) => h(React.Fragment, { key: i }, i > 0 && h('i', { 'aria-hidden': true }, '→'), h('span', { className: 'fb-chip st-' + i }, x[0])))),
+      fOpen && h('div', { className: 'tp-chips', style: { marginTop: 14, marginBottom: 0 } }, ['Tous', 'Reçu', 'Consulté', 'Exploré'].map(f => h('button', { key: f, 'aria-pressed': filt === f, onClick: () => setFilt(f) }, f)))),
+    shown.length ? h('div', { className: 'tp-grid' }, shown.map(f => h(FbCard, { key: f.id, f, onOpen: setD }))) : h('p', { className: 'muted' }, 'Aucun avis pour ce filtre.'),
+    h('section', null, h('h2', { style: { fontFamily: 'var(--font-display)', fontSize: 22, margin: '14px 0 0' } }, 'Le tableau d’honneur'),
+      h('div', { className: 'fb-honor' },
+        h('div', { className: 'fb-honor-t' }, h('span', null, h(Icon, { id: 'trophy', size: 18 })), h('p', { style: { margin: 0 } }, 'Nous tenons à souligner tous vos commentaires qui ont été mis en action par notre équipe dans des projets publiés. Soyez fier·ère de votre contribution. Merci pour votre voix !')),
+        honor.length ? h('div', { className: 'tp-grid' }, honor.map(f => h(FbCard, { key: f.id, f, onOpen: setD }))) : h('p', { className: 'muted' }, 'Vos avis mis en action apparaîtront ici.'))),
+    d && h('div', { className: 'fb-ov' + (out ? ' out' : ''), onClick: close },
+      h('aside', { className: 'fb-dr', role: 'dialog', 'aria-modal': true, 'aria-label': 'Ton avis', onClick: e => e.stopPropagation() },
+        h('div', { className: 'fb-dh' }, h('span', null, 'Ton avis'), h('button', { onClick: close, 'aria-label': 'Fermer' }, '✕')),
+        h('span', { className: 'fb-chip st-' + d.st }, STEPS[d.st][0]),
+        h('h2', null, d.title),
+        h('div', { className: 'tp-eyebrow' }, 'Envoyé le ' + d.date),
+        h('div', { className: 'fb-lab' }, 'Commentaire général'),
+        d.comments.map((c, i) => h('span', { key: i, className: 'fb-bub' }, qt(c))),
+        h('div', { className: 'fb-lab' }, 'Suivi'),
+        h('ol', { className: 'fb-tl' }, STEPS.map((x, i) => h('li', { key: i, className: i <= d.st ? 'on' : '' },
+          h('span', { className: 'fb-dot', 'aria-hidden': true }, i <= d.st ? '✓' : ''),
+          h('b', null, x[0]), h('small', null, i <= d.st ? d.dates[i] : 'À venir'), h('p', null, x[1]))))))
+  );
+}
+const KINDS = { 'Article': { c: 'var(--botticelli)', icon: 'doc' }, 'Vidéo courte': { c: 'var(--brand-red)', icon: 'play' }, 'Vidéo longue': { c: 'var(--powder-pink)', icon: 'play' }, 'Balado': { c: 'var(--sage)', icon: 'mic' } };
+const mkCr = (id, kind, title, author, time, date, body, like, cm) => ({ id, kind, title, author, time, date, body, react: { like, insp: Math.round(like / 3), util: Math.round(like / 4) }, mineR: {}, cm: cm || [] });
+const CR0 = [
+  mkCr('c1', 'Article', 'Pourquoi j’avais arrêté de lire les nouvelles, et ce qui m’y a ramené', 'Maya T.', '5 min de lecture', '24/11/2026', ['Pendant un an, j’ai évité les nouvelles. Trop lourdes, trop longues, trop loin de mon quotidien.', 'Ce qui a changé ? Un résumé de trois lignes sur un enjeu de mon quartier. Depuis, je lis à nouveau, par petites doses.'], 42, [{ n: 'Étienne R.', t: 'Je me reconnais tellement là-dedans.' }, { n: 'Naïma B.', t: 'Les petites doses, c’est exactement ça.' }]),
+  mkCr('c2', 'Vidéo courte', '60 secondes dans le métro de Montréal', 'Étienne R.', '1 min', '22/11/2026', ['Un plan-séquence d’une minute entre Berri-UQAM et Jean-Talon. Aucun mot, juste les sons de la ligne orange.'], 87, [{ n: 'Maya T.', t: 'Le son est incroyable, mets des écouteurs !' }]),
+  mkCr('c3', 'Vidéo longue', 'Mon quartier raconté par ses commerçants', 'Naïma B.', '12 min', '18/11/2026', ['Cinq portraits de commerçants de Côte-des-Neiges, filmés pendant une semaine de novembre.', 'Chacun répond à la même question : qu’est-ce qui a changé depuis votre arrivée ?'], 64, []),
+  mkCr('c4', 'Balado', 'Les devoirs à minuit : confessions d’un cégépien', 'Louis-Philippe G.', '18 min d’écoute', '15/11/2026', ['Un balado en trois courts épisodes sur la fatigue, la procrastination et les trucs qui marchent vraiment.'], 31, [{ n: 'Jade M.', t: 'L’épisode 2 m’a fait rire et réfléchir.' }]),
+  mkCr('c5', 'Article', 'Mon premier festival de musique émergente', 'Jade M.', '4 min de lecture', '12/11/2026', ['Sous un chapiteau, un samedi soir, j’ai découvert six artistes dont je n’avais jamais entendu parler.', 'Voici ceux qui ont changé ma liste de lecture.'], 23, []),
+  mkCr('c6', 'Vidéo courte', 'La recette de ma grand-mère en 45 secondes', 'Ariane D.', '1 min', '09/11/2026', ['Les tourtières de ma grand-mère, de la pâte au four, en accéléré et en musique.'], 58, [{ n: 'Louis-Philippe G.', t: 'Je veux la recette complète !' }]),
+];
+const MINE0 = [
+  Object.assign(mkCr('m1', 'Article', 'Ma première semaine au cégep : ce que personne ne dit', 'Toi', '3 min de lecture', '05/11/2026', ['Personne ne m’avait dit que le plus dur serait de trouver la bonne salle de classe.', 'Voici les cinq choses que j’aurais aimé savoir avant le premier cours.'], 12, [{ n: 'Maya T.', t: 'Bien écrit, merci du partage !' }]), { mine: true }),
+  Object.assign(mkCr('m2', 'Vidéo courte', 'Un matin à vélo sur le Plateau', 'Toi', '1 min', '28/10/2026', ['Un trajet de dix minutes filmé au lever du soleil.'], 9, []), { mine: true }),
+];
+const IDEAS = {
+  'Articles': ['Raconte la dernière fois qu’une nouvelle t’a fait changer d’avis.', 'Décris ton quartier à quelqu’un qui n’y est jamais allé.', 'Quelle habitude de ta génération mérite d’être défendue ?', 'Écris une lettre à ta version de 12 ans.'],
+  'Vidéos': ['Filme un lieu que tu aimes en 60 secondes, sans parler.', 'Interroge quelqu’un de ton entourage sur son premier emploi.', 'Montre une routine du matin en accéléré.', 'Raconte une petite victoire de la semaine.'],
+  'Balado': ['Enregistre une conversation avec un proche sur un souvenir d’école.', 'Lis à voix haute un texte que tu as écrit et commente-le.', 'Fais le tour d’un sujet d’actualité en trois minutes.', 'Interviewe un voisin sur l’histoire de votre rue.'],
+};
+const HINT = { 'Articles': 'Zone de texte pour écrire ton article…', 'Vidéos': 'Décris ton idée, ton scénario ou colle le lien de ta vidéo…', 'Balado': 'Écris le résumé ou le plan de ton épisode…' };
+function CrCard({ c, onOpen }) {
+  const k = KINDS[c.kind], n = c.cm.length, lk = c.react.like + (c.mineR.like ? 1 : 0);
+  return h('button', { className: 'cr-card', onClick: () => onOpen(c.id) },
+    h('div', { className: 'cr-img', style: { '--c': k.c } }, CR_IMG[c.id] ? h('img', { className: 'df-cardimg', src: IMG[CR_IMG[c.id]], alt: c.title }) : h(Icon, { id: k.icon, size: 40 }), !CR_IMG[c.id] && h('small', null, 'image placeholder')),
+    h('div', { className: 'cr-plq' },
+      h('span', { className: 'cr-by' }, h('span', { className: 'cr-av', 'aria-hidden': true }, h(Avatar, { name: c.mine ? 'Toi' : c.author })), c.author + (c.mine ? ' (toi)' : '')),
+      h('span', { className: 'cr-kind' }, c.kind), h('b', { className: 'cr-t' }, c.title),
+      h('span', { className: 'cr-foot' }, h('span', null, h(Icon, { id: 'heart', size: 13 }), lk, ' · ', n, ' commentaire' + (n > 1 ? 's' : '')), h('span', null, c.time))));
+}
+function PieceView({ c, onUpdate, onGain, onToast }) {
+  const k = KINDS[c.kind], av = c.kind !== 'Article';
+  const [play, setPlay] = useState(false), [prog, setProg] = useState(0), [txt, setTxt] = useState('');
+  useEffect(() => { if (!play) return; const t = setInterval(() => setProg(v => { if (v >= 100) { setPlay(false); return 100; } return v + 2; }), 200); return () => clearInterval(t); }, [play]);
+  const R = [['like', 'J’aime', 'heart'], ['insp', 'Inspirant', 'bulb'], ['util', 'Utile', 'doc']];
+  const toggle = key => onUpdate(c.id, { mineR: { ...c.mineR, [key]: !c.mineR[key] } });
+  const send = e => { e.preventDefault(); if (!txt.trim()) return; onUpdate(c.id, { cm: [...c.cm, { n: 'Toi', t: txt.trim() }] }); setTxt(''); onGain(3); };
+  const share = () => { try { navigator.clipboard.writeText(location.href).then(() => onToast('Lien copié.'), () => onToast('Copie impossible dans cet aperçu.')); } catch (e) { onToast('Copie impossible dans cet aperçu.'); } };
+  return h('div', { className: 'cr-piece' },
+    h('article', { style: { display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 } },
+      h('div', { className: 'cr-media', style: { '--c': k.c } },
+        av ? h('button', { className: 'cr-play', onClick: () => { if (prog >= 100) setProg(0); setPlay(!play); }, 'aria-label': play ? 'Pause' : 'Lecture' }, h(Icon, { id: play ? 'pause' : 'play', size: 30 })) : h(Icon, { id: k.icon, size: 56 }),
+        av && h('div', { className: 'cr-prog', role: 'progressbar', 'aria-valuenow': prog, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: { width: prog + '%' } }))),
+      h('div', null, h('span', { className: 'tp-eyebrow' }, c.kind), h('h1', { style: { fontSize: 28, margin: '4px 0 10px' } }, c.title),
+        h('div', { className: 'cr-meta' }, h('span', { className: 'cr-av', 'aria-hidden': true }, h(Avatar, { name: c.mine ? 'Toi' : c.author })), h('b', { style: { color: 'var(--color-text)' } }, c.author), '· ' + c.date + ' · ' + c.time)),
+      h('div', { className: 'cr-body' }, c.body.map((t, i) => h('p', { key: i }, t))),
+      h('div', { className: 'cr-reacts' }, R.map(r => h('button', { key: r[0], 'aria-pressed': !!c.mineR[r[0]], onClick: () => toggle(r[0]) }, h(Icon, { id: r[2], size: 16 }), r[1] + ' · ' + (c.react[r[0]] + (c.mineR[r[0]] ? 1 : 0)))),
+        h('button', { onClick: share }, h(Icon, { id: 'share', size: 16 }), 'Partager'))),
+    h('aside', { className: 'cr-side', 'aria-label': 'Commentaires' },
+      h('h2', null, 'Ton avis compte'),
+      c.cm.length ? h('div', { className: 'cr-cms' }, c.cm.map((m, i) => h('div', { key: i, className: 'cr-cm' }, h('span', { className: 'cr-av', 'aria-hidden': true }, h(Avatar, { name: m.n })), h('div', null, h('b', null, m.n), m.t)))) : h('span', { className: 'muted' }, 'Sois le premier ou la première à réagir.'),
+      h('form', { onSubmit: send, style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+        h('textarea', { className: 'in', value: txt, onChange: e => setTxt(e.target.value), placeholder: 'Partage tes pensées…', 'aria-label': 'Ajouter un commentaire' }),
+        h('button', { className: 'pj-btn main', type: 'submit', disabled: !txt.trim(), style: { alignSelf: 'flex-end' } }, 'Publier'))));
+}
+const DARE = 'prends un égoportrait avec la chose préférée que tu as vue aujourd’hui';
+const SHOTS0 = [
+  { id: 's1', name: 'Hibou Précis', cap: 'Le lever de soleil vu de l’autobus 69', time: 'il y a 12 min', likes: 14, c: 'var(--botticelli)' },
+  { id: 's2', name: 'Loutre Joyeuse', cap: 'Mon chat, qui regarde la pluie par la fenêtre', time: 'il y a 35 min', likes: 31, c: 'var(--powder-pink)' },
+  { id: 's3', name: 'Renard Curieux', cap: 'Un vieux piano abandonné dans la ruelle', time: 'il y a 1 h', likes: 22, c: 'var(--sage)' },
+  { id: 's4', name: 'Chouette Vive', cap: 'Mon café et le journal de papier de mon grand-père', time: 'il y a 2 h', likes: 9, c: 'var(--creature-sun)' },
+  { id: 's5', name: 'Ours Calme', cap: 'Le chien du voisin qui sourit, je le jure', time: 'il y a 3 h', likes: 40, c: 'var(--botticelli)' },
+  { id: 's6', name: 'Lièvre Agile', cap: 'Les lumières du pont à 17 h', time: 'il y a 4 h', likes: 17, c: 'var(--powder-pink)' },
+];
+const QZ = [
+  { q: 'Quelle planète est la plus proche du Soleil ?', o: ['Vénus', 'Mercure', 'Mars', 'Jupiter'], c: 1 },
+  { q: 'Combien de provinces compte le Canada ?', o: ['8', '10', '12', '13'], c: 1 },
+  { q: 'Quel est le plus grand océan du monde ?', o: ['Atlantique', 'Indien', 'Pacifique', 'Arctique'], c: 2 },
+  { q: 'Qui a peint la Joconde ?', o: ['Léonard de Vinci', 'Claude Monet', 'Pablo Picasso', 'Michel-Ange'], c: 0 },
+  { q: 'Quelle est la capitale de l’Alberta ?', o: ['Calgary', 'Edmonton', 'Red Deer', 'Lethbridge'], c: 1 },
+];
+const SUD_P = [1, 0, 0, 4, 0, 4, 1, 0, 2, 0, 0, 3, 0, 3, 2, 0], SUD_S = [1, 2, 3, 4, 3, 4, 1, 2, 2, 1, 4, 3, 4, 3, 2, 1];
+const PLAYERS = [['Castor Rapide', '#2F5DA8'], ['Renard Curieux', '#D98A2B'], ['Hibou Précis', '#3E8E55'], ['Loup Malin', '#6B4FB0'], ['Chouette Vive', '#C60001'], ['Lièvre Agile', '#2F5DA8'], ['Ours Calme', '#D98A2B'], ['Pic Futé', '#3E8E55'], ['Cerf Brave', '#6B4FB0'], ['Orignal Sage', '#C2297E'], ['Loutre Joyeuse', '#2F5DA8'], ['Faucon Vif', '#D98A2B'], ['Marmotte Zen', '#3E8E55'], ['Huard Rêveur', '#6B4FB0'], ['Bison Tenace', '#C60001'], ['Écureuil Pressé', '#2F5DA8'], ['Raton Rusé', '#D98A2B'], ['Phoque Doux', '#3E8E55'], ['Caribou Fier', '#6B4FB0']];
+const LBV = [2140, 1980, 1815, 1710, 1590, 1470, 1320, 1180, 1040, 930, 810, 720, 630, 470, 390, 310, 220, 140, 80];
+const LBF = { quiz: { week: i => LBV[i], total: i => LBV[i] * 5 + i * 37 }, pz: { week: i => LBV[(i * 5 + 3) % 19], total: i => LBV[(i * 7 + 2) % 19] * 4 + 50 } };
+const ME0 = { quiz: { week: 540, total: 3120 }, pz: { week: 380, total: 2260 } };
+const fmtPts = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' points';
+function rankRows(game, tab, me) {
+  const rows = PLAYERS.map((pl, i) => ({ name: pl[0], col: pl[1], pts: LBF[game][tab](i) }));
+  rows.push({ name: 'Céleste (toi)', col: '#C2297E', pts: me, me: true });
+  rows.sort((a, b) => b.pts - a.pts || (a.me ? 1 : 0) - (b.me ? 1 : 0)); rows.forEach((r, i) => { r.rank = i + 1; });
+  return rows;
+}
+function Board({ game, me }) {
+  const [tab, setTab] = useState('week');
+  const rows = rankRows(game, tab, me[tab]), mine = rows.find(r => r.me), top = rows.slice(0, 3);
+  const row = r => h('div', { key: r.name, className: 'lb-row' + (r.me ? ' me' : ''), 'aria-current': r.me ? 'true' : undefined },
+    h('span', { className: 'rk' }, r.rank), h('span', { className: 'ini', style: { background: r.col }, 'aria-hidden': true }, r.name.split(' ').map(x => x[0]).join('').slice(0, 2)), h('span', { className: 'nm' }, r.name), h('span', { className: 'pt' }, fmtPts(r.pts)));
+  return h('aside', { className: 'lb', 'aria-label': 'Classement' },
+    h('div', { className: 'lb-h' }, h('b', null, 'Classement'), h('div', { className: 'df-seg' }, [['week', 'Cette semaine'], ['total', 'Au total']].map(t => h('button', { key: t[0], 'aria-pressed': tab === t[0], onClick: () => setTab(t[0]) }, t[1])))),
+    top.map(row), mine.rank > 3 && h(React.Fragment, null, h('div', { className: 'lb-dots', 'aria-hidden': true }, '···'), row(mine)));
+}
+function QuizGame({ onDone }) {
+  const [ph, setPh] = useState('idle'), [i, setI] = useState(0), [pick, setPick] = useState(null), [sc, setSc] = useState(0);
+  const q = QZ[i];
+  const choose = k => { if (pick !== null) return; setPick(k); if (k === q.c) setSc(v => v + 1); };
+  const next = () => { if (i + 1 >= QZ.length) { setPh('done'); onDone(sc); } else { setI(i + 1); setPick(null); } };
+  const start = () => { setPh('play'); setI(0); setPick(null); setSc(0); };
+  if (ph === 'idle') return h('div', { className: 'df-game' }, h('div', { className: 'df-start' }, h('span', { className: 'tp-eyebrow' }, 'Quiz du jour'), h('h3', null, 'Mini-quiz culture générale'), h('span', { className: 'muted' }, QZ.length + ' questions · environ 2 min · jusqu’à ' + QZ.length * 100 + ' points'), h('button', { className: 'df-big', onClick: start }, h(Icon, { id: 'play', size: 18 }), 'Commencer')));
+  if (ph === 'done') return h('div', { className: 'df-game' }, h('div', { className: 'df-start' }, h('span', { className: 'tp-eyebrow' }, 'Terminé'), h('span', { style: { font: '700 48px var(--font-display)' } }, sc + ' / ' + QZ.length), h('span', { className: 'muted' }, sc === QZ.length ? 'Sans faute !' : 'Bien joué ! Reviens demain pour un nouveau quiz.'), h('button', { className: 'pj-btn', onClick: start }, 'Rejouer')));
+  return h('div', { className: 'df-game' },
+    h('div', { className: 'qz-top' }, h('span', null, 'Question ' + (i + 1) + ' sur ' + QZ.length), h('div', { className: 'qz-bar' }, h('i', { style: { width: ((i + (pick !== null ? 1 : 0)) / QZ.length * 100) + '%' } }))),
+    h('h3', { className: 'qz-q' }, q.q),
+    h('div', { className: 'df-opts' }, q.o.map((o, k) => h('button', { key: i + '-' + k, className: 'df-opt' + (pick !== null && k === q.c ? ' ok' : '') + (pick === k && k !== q.c ? ' bad' : ''), disabled: pick !== null, onClick: () => choose(k) }, o))),
+    pick !== null && h('div', { className: 'pj-acts', style: { justifyContent: 'space-between', alignItems: 'center' } }, h('span', { className: 'muted', role: 'status' }, pick === q.c ? 'Bonne réponse !' : 'La bonne réponse : ' + q.o[q.c]), h('button', { className: 'pj-btn main', onClick: next }, i + 1 >= QZ.length ? 'Voir le résultat' : 'Suivante')));
+}
+function SudokuGame({ onDone }) {
+  const [ph, setPh] = useState('idle'), [g, setG] = useState(SUD_P), [sel, setSel] = useState(null), [chk, setChk] = useState(false), [t, setT] = useState(0);
+  useEffect(() => { if (ph !== 'play') return; const id = setInterval(() => setT(v => v + 1), 1000); return () => clearInterval(id); }, [ph]);
+  const start = () => { setG(SUD_P); setSel(null); setChk(false); setT(0); setPh('play'); };
+  const setV = v => { if (sel === null || SUD_P[sel]) return; const n = g.slice(); n[sel] = v; setG(n); setChk(false); if (n.every((x, k) => x === SUD_S[k])) { setPh('done'); onDone(t); } };
+  const err = k => chk && g[k] && g[k] !== SUD_S[k];
+  if (ph === 'idle') return h('div', { className: 'df-game' }, h('div', { className: 'df-start' }, h('span', { className: 'tp-eyebrow' }, 'Casse-tête du jour'), h('h3', null, 'Mini sudoku 4 × 4'), h('span', { className: 'muted' }, 'Chaque ligne, colonne et carré contient 1, 2, 3 et 4 · jusqu’à 300 points'), h('button', { className: 'df-big', onClick: start }, h(Icon, { id: 'play', size: 18 }), 'Commencer')));
+  if (ph === 'done') return h('div', { className: 'df-game' }, h('div', { className: 'df-start' }, h('span', { className: 'tp-eyebrow' }, 'Résolu !'), h('span', { style: { font: '700 48px var(--font-display)' } }, Math.floor(t / 60) + ':' + p2(t % 60)), h('span', { className: 'muted' }, 'Bravo, un nouveau casse-tête t’attend demain.'), h('button', { className: 'pj-btn', onClick: start }, 'Rejouer')));
+  return h('div', { className: 'df-game', onKeyDown: e => { if (/^[1-4]$/.test(e.key)) setV(+e.key); else if (e.key === 'Backspace' || e.key === 'Delete') setV(0); } },
+    h('div', { className: 'qz-top' }, h('span', null, 'Mini sudoku 4 × 4'), h('span', { style: { marginLeft: 'auto' } }, Math.floor(t / 60) + ':' + p2(t % 60))),
+    h('div', { className: 'df-grid', role: 'grid', 'aria-label': 'Grille de sudoku' }, g.map((v, k) => h('button', { key: k, role: 'gridcell', className: 'df-cell' + (SUD_P[k] ? ' given' : '') + (sel === k ? ' sel' : '') + (err(k) ? ' err' : ''), onClick: () => setSel(k), 'aria-label': 'Ligne ' + (Math.floor(k / 4) + 1) + ', colonne ' + (k % 4 + 1) + (v ? ', ' + v : ', vide') }, v || ''))),
+    h('div', { className: 'df-pad' }, [1, 2, 3, 4].map(n => h('button', { key: n, onClick: () => setV(n), disabled: sel === null || !!SUD_P[sel] }, n)), h('button', { className: 'w', onClick: () => setV(0), disabled: sel === null || !!SUD_P[sel] }, 'Effacer'), h('button', { className: 'w', onClick: () => setChk(true) }, 'Vérifier')),
+    chk && h('span', { className: 'muted', role: 'status', style: { textAlign: 'center' } }, g.some((v, k) => err(k)) ? 'Les cases en rouge sont à revoir.' : 'Jusqu’ici, tout est bon !'));
+}
+function PageTitle({ text }) { return h('h1', { className: 'pg-title' }, text); }
+function PageBar({ rooms, cur, onBack, onNavigate, onToast, onHome }) {
+  const [menu, setMenu] = useState(false);
+  return h('header', { className: 'tp-bar' },
+    h('div', { className: 'tp-menuwrap' },
+      h('button', { className: 'tp-ic', onClick: () => setMenu(!menu), 'aria-label': 'Menu', 'aria-expanded': menu }, h(Icon, { id: 'menu', size: 20 })),
+      menu && h('div', { className: 'tp-menu' }, h('button', { onClick: () => { setMenu(false); onBack(); } }, '← Retour à la carte'),
+        menuRooms(rooms).map(r => h('button', { key: r.id, className: r.id === cur ? 'on' : '', onClick: () => { setMenu(false); if (r.id === cur) onHome(); else onNavigate(r.id); } }, r.name)), h('hr', { className: 'hr' }), h('button', { onClick: () => { setMenu(false); onNavigate('avis'); } }, 'Mes avis'), h('button', { className: cur === 'recompenses' ? 'on' : '', onClick: () => { setMenu(false); onNavigate('recompenses'); } }, 'Récompenses'))),
+    h('button', { className: 'tp-brand', onClick: onBack, 'aria-label': 'Radio-Canada, retour à l’accueil' }, h(Logo, { size: 24 }), 'Radio-Canada'),
+    h('div', { className: 'tp-icons' },
+      h('button', { className: 'tp-ic', 'aria-label': 'Notifications', onClick: () => onToast('Aucune nouvelle notification.') }, h(Icon, { id: 'bell', size: 20 }), h('i', { className: 'tp-dot' })),
+      h('button', { className: 'tp-ic', 'aria-label': 'Réglages', onClick: () => onToast('Les réglages arrivent bientôt.') }, h(Icon, { id: 'gear', size: 20 }))));
+}
+function menuRooms(rooms) { return ['test', 'creer', 'defis', 'forum', 'coulisses'].map(id => rooms.find(r => r.id === id)).filter(Boolean); }
+const RW_TIERS = [
+  { name: 'Petites récompenses', sub: 'Participation et reconnaissance · pour chaque test complété', items: [
+    [100, 'Fonds d’écran exclusifs', 0, 'Visuels et illustrations aux couleurs de Radio-Canada.'],
+    [250, 'Badge de collaborateur', 0, 'Badge numérique « Testeur officiel Radio-Canada » sur ton profil.'],
+    [600, 'Produits dérivés', 0, 'Autocollants, carnet, tasse ou sac aux couleurs de Radio-Canada.'],
+    [850, 'Rencontre virtuelle express', 0, 'Mini-rencontre en ligne avec un journaliste, animateur ou créateur de contenu.'],
+    [1000, 'Accès anticipé', 0, 'Découvre une nouvelle fonctionnalité ou un projet avant sa sortie publique.'],
+    [1500, 'Carte-cadeau culturelle', 'Carte-cadeau', 'Carte de 10 à 25 $ pour une librairie, un cinéma ou une plateforme culturelle.'] ] },
+  { name: 'Récompenses intermédiaires', sub: 'Accès privilégié aux médias · pour les participants réguliers', items: [
+    [1800, 'Visite des studios', 0, 'Découvre les studios de télévision, de radio et les espaces de production.'],
+    [2400, 'Rencontre avec un journaliste', 0, 'Échange avec un journaliste sur son métier et son quotidien.'],
+    [3000, 'Atelier de balado', 0, 'Apprends à enregistrer, monter et produire ton propre balado.'],
+    [3300, 'Atelier de journalisme', 0, 'Initie-toi à la recherche, à la vérification des faits et à la rédaction.'],
+    [3900, 'Visite de la salle des nouvelles', 0, 'Découvre comment les nouvelles sont préparées et diffusées.'],
+    [4200, 'Accès aux coulisses', 0, 'Découvre les loges, la régie, le téléprompteur et les équipements de production.'] ] },
+  { name: 'Grandes récompenses', sub: 'Expériences exclusives · pour les super-collaborateurs', items: [
+    [4800, 'Une journée avec un journaliste', 0, 'Accompagne un journaliste sur le terrain et découvre son travail quotidien.'],
+    [5400, 'Une journée en salle des nouvelles', 0, 'Observe les équipes qui préparent le Téléjournal ou les bulletins d’information.'],
+    [6000, 'Assister à un plateau de tournage', 0, 'Sois invité sur le plateau pendant la préparation et l’enregistrement d’une émission.'],
+    [6600, 'Rencontre VIP avec une personnalité', 0, 'Rencontre privée avec un animateur, journaliste ou chroniqueur connu.'],
+    [7800, 'Créer son propre reportage', 0, 'Sois accompagné par une équipe pour imaginer, tourner et monter un court reportage.'],
+    [8400, 'Devenir animateur d’un jour', 0, 'Participe à une simulation d’animation dans un véritable studio.'] ] },
+  { name: 'Récompenses ultimes', sub: 'Expériences exceptionnelles · devenir le visage de la communauté', items: [
+    [11000, 'Apparaître dans un reportage Radio-Canada', 0, 'Sois présenté dans un reportage sur la jeunesse, l’innovation ou la participation citoyenne.'],
+    [12500, 'Participer à une émission', 0, 'Sois invité à intervenir dans une émission ou à participer à un segment.'],
+    [14000, 'Coanimer un contenu numérique', 0, 'Collabore avec une équipe de Radio-Canada pour créer une vidéo ou une capsule pour les réseaux sociaux.'],
+    [15500, 'Devenir journaliste d’un jour', 0, 'Réalise un reportage accompagné par un journaliste professionnel.'],
+    [18500, 'Siéger à un comité jeunesse', 0, 'Fais partie d’un groupe de jeunes qui conseille Radio-Canada sur ses contenus et ses innovations.'],
+    [22000, 'Être ambassadeur de la communauté', 0, 'Représente la communauté de jeunes testeurs lors d’un événement ou d’une initiative de Radio-Canada.'] ] },
+];
+const VW = 640, VH = 210;
+const ROAD = 'M 40 170 C 130 192 215 156 225 108 C 236 56 190 44 262 30 C 332 17 366 98 442 80 C 494 68 512 40 548 48 C 566 52 578 58 592 62';
+function RewardsPage({ rooms, show, lvl, total, onGo, onBack, onNavigate, onToast, toast }) {
+  const [pts, setPts] = useState(1420), [off, setOff] = useState(0), [claimed, setClaimed] = useState(() => { const o = {}; RW_TIERS[0].items.slice(0, 3).forEach(r => { o['0:' + r[0]] = 1; }); return o; });
+  const [tip, setTip] = useState(null), [ready, setReady] = useState(false), [disp, setDisp] = useState(0), [pop, setPop] = useState(false);
+  const pathRef = useRef(null), dispRef = useRef(0), gridRef = useRef(null), len = useRef(400);
+  useEffect(() => { const t = pathRef.current; if (t && t.getTotalLength) len.current = t.getTotalLength() || 400; setReady(true); }, []);
+  const cur = RW_TIERS[0].items, later = cur.map(r => r[0]).filter(v => v > pts).sort((a, b) => a - b), next = later[0];
+  const nextR = cur.find(r => r[0] === next);
+  const sorted = cur.map(r => r[0]).sort((a, b) => a - b), nodes = (next ? sorted.filter(v => v <= next) : sorted).slice(-5);
+  const n = nodes.length;
+  let f = 1; if (n > 1) { if (pts <= nodes[0]) f = 0; else if (pts >= nodes[n - 1]) f = 1; else { let i = 0; while (nodes[i + 1] <= pts) i++; f = (i + (pts - nodes[i]) / (nodes[i + 1] - nodes[i])) / (n - 1); } }
+  useEffect(() => {
+    const from = dispRef.current, to = f, t0 = performance.now(), D = 900; let raf;
+    const step = t => { const k = Math.min(1, (t - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; const v = from + (to - from) * e; dispRef.current = v; setDisp(v); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
+  }, [f]);
+  const pt = t => { const el = pathRef.current; if (el && el.getPointAtLength) { const q = el.getPointAtLength(len.current * t); return { x: q.x, y: q.y }; } return { x: 40 + 552 * t, y: 170 - 108 * t }; };
+  const pc = q => ({ left: (q.x / VW * 100) + '%', top: (q.y / VH * 100) + '%' });
+  const dv = next ? Math.min(disp, .9) : disp, me = pt(dv), toGo = next ? next - pts : 0;
+  useEffect(() => {
+    if (!show || total === pts) return;
+    const t = setTimeout(() => {
+      const gained = total - pts, hit = next && total >= next;
+      setPts(total);
+      if (hit) { setPop(true); setTimeout(() => setPop(false), 800); }
+      onToast('+' + gained + ' points' + (hit ? ' · débloqué : ' + (nextR[2] || nextR[1]) + ' !' : next ? ' · plus que ' + (next - total) + ' pour ' + (nextR[2] || 'le prochain prix') : ''));
+    }, 450);
+    return () => clearTimeout(t);
+  }, [show, total]);
+  const items = RW_TIERS[off].items.slice().sort((a, b) => a[0] - b[0]).map(r => { const id = off + ':' + r[0], st = claimed[id] ? 'claimed' : (r[0] <= pts ? 'avail' : 'locked'); return { id, pts: r[0], text: r[1], desc: r[3], st }; });
+  const act = it => { if (it.st === 'avail') { setClaimed({ ...claimed, [it.id]: 1 }); onToast('Récompense réclamée ! Nous te contacterons pour les détails.'); } else if (it.st === 'claimed') onToast('Tu as déjà réclamé cette récompense.'); else onToast('Il te manque ' + (it.pts - pts) + ' points.'); };
+  const lbl = { avail: 'À réclamer', claimed: 'Réclamée', locked: 'Verrouillée' };
+  const fmt = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return h('div', { className: 'testpage' + (show ? '' : ' hide'), 'data-room': 'recompenses' },
+    h(PageBar, { rooms, cur: 'recompenses', onBack, onNavigate, onToast, onHome: () => {} }),
+    h('main', { className: 'rw' },
+      h('button', { className: 'tp-back', onClick: onBack }, h(Icon, { id: 'arrow', size: 16 }), 'Retour à la carte'),
+      h(PageTitle, { text: 'Vos récompenses' }),
+      h('div', null, h('p', { className: 'muted', style: { fontSize: 15, margin: 0 } }, 'Voici toutes les récompenses à gagner dans ce niveau.')),
+      h('section', { className: 'rw-card', 'aria-label': 'Ton parcours' },
+        h('div', { className: 'rw-h' }, h('b', null, 'Ton parcours'), h('span', { className: 'rw-lv' }, 'Niveau ' + lvl)),
+        h('div', { className: 'rw-map' },
+          h('svg', { viewBox: '0 0 ' + VW + ' ' + VH, 'aria-hidden': true },
+            h('defs', null, h('linearGradient', { id: 'rwGrad', gradientUnits: 'userSpaceOnUse', x1: 40, y1: 0, x2: 592, y2: 0 }, h('stop', { offset: 0, style: { stopColor: 'var(--rw-light)' } }), h('stop', { offset: 1, style: { stopColor: 'var(--rw-dark)' } }))),
+            h('path', { ref: pathRef, className: 'rw-road', d: ROAD, strokeWidth: 24, style: { stroke: 'var(--rw-road)' } }),
+            h('path', { className: 'rw-road', d: ROAD, strokeWidth: 24, stroke: 'url(#rwGrad)', strokeDasharray: len.current, strokeDashoffset: len.current * (1 - dv) }),
+            h('path', { className: 'rw-road', d: ROAD, strokeWidth: 2.4, strokeDasharray: '6 11', style: { stroke: 'var(--color-surface)', opacity: .85 } })),
+          ready && nodes.map((v, i) => { const q = pt(i / Math.max(1, n - 1)), last = i === n - 1 && next; const r = cur.find(x => x[0] === v);
+            return last ? h('span', { key: v, className: 'rw-pin', style: pc(q) }, h('button', { className: 'rw-gift' + (pop ? ' pop' : ''), 'aria-label': 'Prochain prix : ' + (r[2] || r[1]) + ' à ' + fmt(v) + ' points', onMouseEnter: () => setTip(i), onMouseLeave: () => setTip(null), onFocus: () => setTip(i), onBlur: () => setTip(null), onClick: () => setTip(tip === i ? null : i) }, h(Icon, { id: 'gift', size: 20 })), h('span', { className: 'rw-lab', style: { left: '50%' } }, r[2] || 'Prix'))
+              : h('span', { key: v, className: 'rw-pin', style: pc(q) }, h('button', { className: 'rw-node' + (i / Math.max(1, n - 1) <= disp ? ' done' : ''), 'aria-label': fmt(v) + ' points : ' + r[1], onMouseEnter: () => setTip(i), onMouseLeave: () => setTip(null), onFocus: () => setTip(i), onBlur: () => setTip(null), onClick: () => setTip(tip === i ? null : i) })); }),
+          ready && h('span', { className: 'rw-pin', style: pc(me) }, h('span', { className: 'rw-here' }, 'Tu es ici'), h('span', { className: 'rw-me' }, h(MeAvatar, { size: 36 }))),
+          ready && tip !== null && nodes[tip] !== undefined && (() => { const v = nodes[tip], r = cur.find(x => x[0] === v), q = pt(tip / Math.max(1, n - 1)); return h('div', { className: 'rw-tip', role: 'status', style: { left: Math.max(18, Math.min(82, q.x / VW * 100)) + '%', top: (q.y / VH * 100) + '%', transform: q.y < 80 ? 'translate(-50%, 45%)' : undefined } }, h('b', null, fmt(v) + ' points'), r[1], v <= pts ? ' ✓' : ''); })()),
+        h('p', { className: 'rw-txt', role: 'status' }, next ? h(React.Fragment, null, 'Tu es à ', h('b', null, fmt(toGo) + ' points'), ' d’' + (nextR[2] ? 'un prix : ' : 'un prix : '), h('b', null, nextR[2] || nextR[1]), '.') : 'Bravo, tu as débloqué tous les prix de ce niveau !'),
+        next && h(React.Fragment, null, h('div', { className: 'rw-bar', role: 'progressbar', 'aria-valuenow': pts, 'aria-valuemin': 0, 'aria-valuemax': next }, h('i', { style: { width: Math.min(100, pts / next * 100) + '%', transition: 'width .9s' } })), h('div', { className: 'rw-scale' }, h('span', null, fmt(pts) + ' pts'), h('span', null, fmt(next) + ' pts'))),
+        h('div', { className: 'rw-acts' }, h('button', { className: 'rw-btn dark', onClick: () => onGo('test') }, h(Icon, { id: 'play', size: 12 }), 'Test rapide'), h('button', { className: 'rw-btn dark', onClick: () => onGo('defis') }, h(Icon, { id: 'trophy', size: 14 }), 'Relever un défi'))),
+      h('section', { ref: gridRef, style: { display: 'flex', flexDirection: 'column', gap: 16, scrollMarginTop: 70 } },
+        h('div', { className: 'rw-lvsel' }, h('button', { disabled: off <= 0, onClick: () => setOff(off - 1), 'aria-label': 'Niveau précédent' }, h('span', { style: { display: 'flex', transform: 'rotate(180deg)' } }, h(Icon, { id: 'arrow', size: 18 }))), h('span', { 'aria-live': 'polite' }, 'Niveau ' + (lvl + off) + ' · ' + RW_TIERS[off].name), h('button', { disabled: off >= RW_TIERS.length - 1, onClick: () => setOff(off + 1), 'aria-label': 'Niveau suivant' }, h(Icon, { id: 'arrow', size: 18 }))),
+        h('p', { className: 'muted', style: { margin: 0, fontSize: 13.5 } }, RW_TIERS[off].sub),
+        h('div', { className: 'rw-legend' }, h('span', { className: 'rw-key avail' }, h(Icon, { id: 'gift', size: 14 }), 'À réclamer'), h('span', { className: 'rw-key claimed' }, h(Icon, { id: 'check', size: 14 }), 'Réclamée'), h('span', { className: 'rw-key locked' }, h(Icon, { id: 'lock', size: 14 }), 'Verrouillée · points à gagner')),
+        h('div', { className: 'rw-grid' }, items.map(it => h('button', { key: it.id, className: 'rw-rc ' + it.st, onClick: () => act(it), 'aria-label': it.text + ', ' + fmt(it.pts) + ' points, ' + lbl[it.st].toLowerCase() },
+          h('div', { className: 'rw-top' }, h('span', { className: 'rw-pts' }, fmt(it.pts) + ' points'), h(Icon, { id: it.st === 'locked' ? 'lock' : it.st === 'claimed' ? 'check' : 'gift', size: 56 }), h('small', null, 'image placeholder')),
+          h('div', { className: 'rw-band' }, h('b', { style: { fontFamily: 'var(--font-display)' } }, it.text), it.desc && h('span', { style: { fontSize: 12.5, opacity: .9 } }, it.desc),
+            it.st === 'locked' && h('span', { className: 'rw-prog' }, h('i', { style: { width: Math.max(4, Math.min(100, pts / it.pts * 100)) + '%' } })),
+            h('span', { className: 'rw-st' }, h(Icon, { id: it.st === 'locked' ? 'lock' : it.st === 'claimed' ? 'check' : 'gift', size: 14 }), it.st === 'locked' ? 'Encore ' + fmt(it.pts - pts) + ' pts' : lbl[it.st]))))))),
+    toast && h('div', { className: 'toast', role: 'status' }, toast));
+}
+function DefisPage({ rooms, show, lvl, xp, onBack, onNavigate, onGain, onToast, toast }) {
+  const [mine, setMine] = useState(null), [modal, setModal] = useState(null), [drag, setDrag] = useState(false), [shots, setShots] = useState(SHOTS0), [liked, setLiked] = useState({});
+  const [me, setMe] = useState(ME0), [qDone, setQDone] = useState(false), [pDone, setPDone] = useState(false), [streak, setStreak] = useState(3);
+  const fileRef = useRef(null), okRef = useRef(null);
+  useEffect(() => { if (!modal) return; const k = e => { if (e.key === 'Escape') setModal(null); }; document.addEventListener('keydown', k); setTimeout(() => { if (okRef.current) okRef.current.focus(); }, 50); return () => document.removeEventListener('keydown', k); }, [!!modal]);
+  const take = f => {
+    if (!f) return;
+    if (!/^image\//.test(f.type)) return onToast('Choisis un fichier image (JPG, PNG…).');
+    if (f.size > 12 * 1024 * 1024) return onToast('Cette photo est trop lourde (12 Mo maximum).');
+    const r = new FileReader(); r.onload = () => setModal({ src: r.result, vis: 'public', cap: '' }); r.readAsDataURL(f);
+  };
+  const confirm = () => {
+    const first = !mine; setMine({ src: modal.src, cap: modal.cap.trim(), vis: modal.vis }); const pub = modal.vis === 'public'; setModal(null);
+    if (first) { setStreak(v => v + 1); onGain(20); }
+    onToast((pub ? 'Photo partagée avec la communauté !' : 'Photo gardée en privé.') + (first ? ' +20 pts' : ''));
+  };
+  const gallery = (mine && mine.vis === 'public' ? [{ id: 'me', name: 'Toi', cap: mine.cap || 'Ma photo du jour', time: 'à l’instant', likes: 0, src: mine.src, c: 'var(--botticelli)' }] : []).concat(shots);
+  const quizDone = sc => { const pts = sc * 100; if (qDone) return onToast('Points déjà gagnés aujourd’hui.'); setQDone(true); setMe(m => ({ ...m, quiz: { week: m.quiz.week + pts, total: m.quiz.total + pts } })); onGain(sc ? 20 : 5); };
+  const pzDone = t => { if (pDone) return onToast('Points déjà gagnés aujourd’hui.'); const pts = Math.max(100, 300 - Math.floor(t / 10) * 10); setPDone(true); setMe(m => ({ ...m, pz: { week: m.pz.week + pts, total: m.pz.total + pts } })); onGain(25); onToast('Sudoku résolu ! +' + pts + ' points au classement.'); };
+  const choose = () => { if (fileRef.current) fileRef.current.click(); };
+  return h('div', { className: 'testpage' + (show ? '' : ' hide'), 'data-room': 'defis' },
+    h(PageBar, { rooms, cur: 'defis', onBack, onNavigate, onToast, onHome: () => {} }),
+    h('main', { className: 'df' },
+      h('button', { className: 'tp-back', onClick: onBack }, h(Icon, { id: 'arrow', size: 16 }), 'Retour à la carte'),
+      h(PageTitle, { text: 'Défis' }),
+      h('section', null, h('h2', { style: { marginTop: 4, marginBottom: 14 } }, 'Défi de la journée'), h('div', { className: 'df-hero' },
+        h('div', { className: 'df-dare' + (drag ? ' drag' : ''), onDragOver: e => { e.preventDefault(); setDrag(true); }, onDragLeave: () => setDrag(false), onDrop: e => { e.preventDefault(); setDrag(false); take(e.dataTransfer && e.dataTransfer.files[0]); } },
+          h('h3', null, 'Radio-Canada te lance un défi…'),
+          h('p', { className: 'big' }, DARE.charAt(0).toUpperCase() + DARE.slice(1) + '.'),
+          h('input', { ref: fileRef, type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'Choisir une photo', onChange: e => { take(e.target.files[0]); e.target.value = ''; } }),
+          mine ? h('div', { className: 'df-done' }, h('img', { src: mine.src, alt: 'Ta photo du défi' }),
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } }, h('b', null, 'Défi relevé ✓'),
+              h('div', { className: 'df-seg', role: 'group', 'aria-label': 'Visibilité' }, [['public', 'Public'], ['private', 'Privé']].map(v => h('button', { key: v[0], 'aria-pressed': mine.vis === v[0], onClick: () => { setMine({ ...mine, vis: v[0] }); onToast(v[0] === 'public' ? 'Ta photo est visible dans la galerie.' : 'Ta photo est maintenant privée.'); } }, v[1]))),
+              h('button', { className: 'pj-btn', onClick: choose, style: { alignSelf: 'flex-start' } }, 'Changer de photo')))
+          : h('div', { className: 'df-row' }, h('button', { className: 'df-big', onClick: choose }, h(Icon, { id: 'camera', size: 20 }), 'Relever le défi'), h('span', { className: 'muted' }, 'Ajoute une photo ou glisse-la ici. Nouveau défi demain à 6 h.'))),
+        h('div', { className: 'df-me' },
+          h('div', { className: 'df-me-top' },
+            h('span', { className: 'av' }, h(MeAvatar, { size: 40 })),
+            h('span', { className: 'df-me-name' }, h('b', null, 'Céleste'), h('small', null, grpOf(MY_GROUP).name))),
+          h('div', { className: 'df-me-lvl' },
+            h('div', { className: 'lvl' }, h('span', null, 'Niveau ' + lvl), h('small', null, xp + ' / 100 pts')),
+            h('div', { className: 'meter', role: 'progressbar', 'aria-valuenow': xp, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: { width: xp + '%' } }))),
+          h('span', { className: 'df-streak' }, h('span', { 'aria-hidden': true }, '🔥'), 'Série de ' + streak + ' jours'),
+          h('hr', { className: 'hr', style: { margin: 0 } }),
+          h('button', { className: 'u-item', onClick: () => onNavigate('recompenses') }, h(Icon, { id: 'trophy', size: 22 }), 'Récompenses', h('span', { style: { marginLeft: 'auto', display: 'flex', transform: 'rotate(-90deg)' } }, h(Icon, { id: 'chev', size: 18 })))))),
+      h('section', null, h('h2', { style: { marginTop: 4 } }, 'Le reste de la communauté'), h('p', { className: 'muted', style: { margin: '4px 0 16px' } }, 'Les photos partagées par la communauté.'),
+        h('div', { className: 'tp-grid' }, gallery.map(c => h('article', { key: c.id, className: 'cr-card' },
+          h('div', { className: 'cr-img', style: { '--c': c.c } }, (c.src || SHOT_IMG[c.id]) ? h('img', { className: 'df-cardimg', src: c.src || IMG[SHOT_IMG[c.id]], alt: c.cap }) : h(Icon, { id: 'camera', size: 40 }), !(c.src || SHOT_IMG[c.id]) && h('small', null, 'image placeholder')),
+          h('div', { className: 'cr-plq' }, h('span', { className: 'cr-by' }, h('span', { className: 'cr-av', 'aria-hidden': true }, h(Avatar, { name: c.name })), c.name), h('span', { className: 'cr-kind' }, 'Défi du jour'), h('b', { className: 'cr-t' }, c.cap),
+            h('span', { className: 'cr-foot' }, h('button', { className: 'df-like', 'aria-pressed': !!liked[c.id], onClick: () => setLiked({ ...liked, [c.id]: !liked[c.id] }), 'aria-label': 'J’aime' }, h(Icon, { id: 'heart', size: 13 }), c.likes + (liked[c.id] ? 1 : 0)), h('span', null, c.time))))))),
+      h('section', null, h('h2', null, 'Quiz'), h('div', { className: 'df-split', style: { marginTop: 14 } }, h(QuizGame, { onDone: quizDone }), h(Board, { game: 'quiz', me: me.quiz }))),
+      h('section', null, h('h2', null, 'Casse-têtes, sudoku…'), h('div', { className: 'df-split', style: { marginTop: 14 } }, h(SudokuGame, { onDone: pzDone }), h(Board, { game: 'pz', me: me.pz })))),
+    modal && h('div', { className: 'df-ov', onClick: () => setModal(null) },
+      h('div', { className: 'df-modal', role: 'dialog', 'aria-modal': true, 'aria-label': 'Publier ta photo', onClick: e => e.stopPropagation() },
+        h('h3', null, 'Ta photo du défi'), h('img', { src: modal.src, alt: 'Aperçu de ta photo' }),
+        h('input', { className: 'in', value: modal.cap, onChange: e => setModal({ ...modal, cap: e.target.value }), placeholder: 'Ajoute une légende (facultatif)', 'aria-label': 'Légende', maxLength: 90 }),
+        h('div', { className: 'df-vis', role: 'radiogroup', 'aria-label': 'Visibilité de la photo' },
+          [['public', 'Partager avec la communauté', 'Ta photo apparaîtra dans la galerie du défi du jour.'], ['private', 'Garder privé', 'Seulement toi pourras voir cette photo.']].map(v => h('button', { key: v[0], role: 'radio', 'aria-checked': modal.vis === v[0], onClick: () => setModal({ ...modal, vis: v[0] }) }, h('i'), h('span', null, h('b', null, v[1]), h('small', null, v[2]))))),
+        h('div', { className: 'pj-foot' }, h('button', { className: 'pj-btn', onClick: () => setModal(null) }, 'Annuler'), h('button', { ref: okRef, className: 'pj-btn main', onClick: confirm }, modal.vis === 'public' ? 'Publier' : 'Enregistrer')))),
+    toast && h('div', { className: 'toast', role: 'status' }, toast));
+}
+function CreerPage({ rooms, show, onBack, onNavigate, onGain, onToast, toast }) {
+  const [list, setList] = useState([...MINE0, ...CR0]), [view, setView] = useState({ v: 'home' }), [menu, setMenu] = useState(false), [filt, setFilt] = useState('Tous');
+  const [type, setType] = useState('Articles'), [fmt, setFmt] = useState('Courte'), [title, setTitle] = useState(''), [text, setText] = useState(''), [ix, setIx] = useState(0), [spin, setSpin] = useState(false);
+  useEffect(() => { if (show) { setView({ v: 'home' }); setMenu(false); } }, [show]);
+  const upd = (id, patch) => setList(l => l.map(c => (c.id === id ? { ...c, ...patch } : c)));
+  const open = id => setView({ v: 'piece', id });
+  const ideas = IDEAS[type], idea = ideas[ix % ideas.length];
+  const next = () => { setIx(ix + 1); setSpin(true); setTimeout(() => setSpin(false), 520); };
+  const send = () => {
+    if (!text.trim()) return;
+    const kind = type === 'Articles' ? 'Article' : type === 'Balado' ? 'Balado' : 'Vidéo ' + fmt.toLowerCase();
+    const words = text.trim().split(/\s+/).length, ttl = title.trim() || text.trim().split(/\s+/).slice(0, 7).join(' ') + '…';
+    const time = kind === 'Article' ? Math.max(1, Math.ceil(words / 200)) + ' min de lecture' : kind === 'Balado' ? '15 min d’écoute' : kind === 'Vidéo courte' ? '1 min' : '10 min';
+    const it = Object.assign(mkCr('m' + Date.now(), kind, ttl, 'Toi', time, todayStr(), text.trim().split(/\n+/).filter(Boolean).slice(0, 8), 0, []), { mine: true });
+    setList([it, ...list]); setTitle(''); setText(''); onGain(30); onToast('Publié ! +30 pts · ta création est visible dans la galerie.');
+  };
+  const KF = { 'Tous': null, 'Articles': ['Article'], 'Vidéos': ['Vidéo courte', 'Vidéo longue'], 'Balados': ['Balado'] };
+  const shown = list.filter(c => !KF[filt] || KF[filt].includes(c.kind));
+  const mine = list.filter(c => c.mine), cur = view.v === 'piece' ? list.find(c => c.id === view.id) : null;
+  const back = (label, fn) => h('button', { className: 'tp-back', onClick: fn }, h(Icon, { id: 'arrow', size: 16 }), label);
+  const home = () => { setView({ v: 'home' }); };
+  let body;
+  if (view.v === 'new') body = h('main', { className: 'cr' },
+    back('Retour à la galerie', home),
+    h('div', null, h('h1', null, 'Sois créatif·ve'), h('p', { className: 'muted', style: { fontSize: 15, maxWidth: '60ch', margin: 0 } }, 'Chaque mois, nous choisissons une création et la publions sur la plateforme de Radio-Canada : par les jeunes, pour les jeunes.')),
+    h('section', { className: 'cr-agent', 'aria-label': 'Agent IA' },
+      h('div', { className: 'cr-agent-h' }, h(Icon, { id: 'bulb', size: 26 }), 'Agent IA', h('span', null, '(nom à définir)')),
+      h('div', { className: 'cr-prompt' }, h('span', { key: type + ix, className: 'cr-idea', 'aria-live': 'polite' }, idea), h('button', { className: 'cr-ref' + (spin ? ' spin' : ''), onClick: next, 'aria-label': 'Proposer une autre idée' }, h(Icon, { id: 'refresh', size: 20 }))),
+      h('button', { className: 'cr-use', onClick: () => setText(t => (t.trim() ? t : idea + '\n\n')) }, 'Utiliser cette idée')),
+    h('div', null,
+      h('div', { className: 'cr-types', role: 'radiogroup', 'aria-label': 'Type de création' }, ['Vidéos', 'Articles', 'Balado'].map(t => h('button', { key: t, role: 'radio', 'aria-checked': type === t, onClick: () => { setType(t); setIx(0); } }, t))),
+      type === 'Vidéos' && h('div', { className: 'tp-chips', style: { justifyContent: 'center', marginTop: 14, marginBottom: 0 } }, ['Courte', 'Longue'].map(f => h('button', { key: f, 'aria-pressed': fmt === f, onClick: () => setFmt(f) }, 'Vidéo ' + f.toLowerCase())))),
+    h('div', { className: 'cr-box' },
+      h('input', { value: title, onChange: e => setTitle(e.target.value), placeholder: 'Titre de ta création', 'aria-label': 'Titre' }),
+      h('textarea', { value: text, onChange: e => setText(e.target.value), placeholder: HINT[type], 'aria-label': 'Contenu de ta création' }),
+      h('button', { className: 'pj-btn main cr-send', disabled: !text.trim(), onClick: send }, 'Envoyer')),
+    h('h2', null, 'Toutes tes créations'),
+    mine.length ? h('div', { className: 'tp-grid', style: { gap: 24 } }, mine.map(c => h(CrCard, { key: c.id, c, onOpen: open }))) : h('p', { className: 'muted' }, 'Tes créations apparaîtront ici.'));
+  else if (cur) body = h('main', { className: 'cr' }, back('Retour à la galerie', home), h(PieceView, { key: cur.id, c: cur, onUpdate: upd, onGain, onToast }));
+  else body = h('main', { className: 'cr' },
+    back('Retour à la carte', onBack),
+    h(PageTitle, { text: 'Votre voix' }),
+    h('div', { className: 'cr-head' },
+      h('div', null, h('div', { className: 'tp-eyebrow' }, 'Galerie de la communauté'), h('h1', null, 'La création de tous'), h('p', { className: 'muted', style: { fontSize: 15 } }, 'Vidéos, articles et balados réalisés par les membres de la communauté. Ouvre une œuvre, réagis et partage ton avis.')),
+      h('button', { className: 'cr-cta', onClick: () => setView({ v: 'new' }) }, h(Icon, { id: 'creer', size: 20 }), 'À ton tour de créer ?')),
+    h('div', { className: 'tp-chips', style: { marginBottom: 0 } }, Object.keys(KF).map(f => h('button', { key: f, 'aria-pressed': filt === f, onClick: () => setFilt(f) }, f))),
+    h('div', { className: 'cr-wall' }, shown.length ? h('div', { className: 'tp-grid' }, shown.map(c => h(CrCard, { key: c.id, c, onOpen: open }))) : h('p', { className: 'muted' }, 'Aucune création pour ce filtre.')));
+  return h('div', { className: 'testpage' + (show ? '' : ' hide'), 'data-room': 'creer' },
+    h('header', { className: 'tp-bar' },
+      h('div', { className: 'tp-menuwrap' },
+        h('button', { className: 'tp-ic', onClick: () => setMenu(!menu), 'aria-label': 'Menu', 'aria-expanded': menu }, h(Icon, { id: 'menu', size: 20 })),
+        menu && h('div', { className: 'tp-menu' }, h('button', { onClick: onBack }, '← Retour à la carte'),
+          menuRooms(rooms).map(r => h('button', { key: r.id, className: r.id === 'creer' ? 'on' : '', onClick: () => r.id === 'creer' ? (setMenu(false), home()) : onNavigate(r.id) }, r.name)), h('hr', { className: 'hr' }), h('button', { onClick: () => onNavigate('avis') }, 'Mes avis'), h('button', { onClick: () => onNavigate('recompenses') }, 'Récompenses'))),
+      h('button', { className: 'tp-brand', onClick: onBack, 'aria-label': 'Radio-Canada, retour à l’accueil' }, h(Logo, { size: 24 }), 'Radio-Canada'),
+      h('div', { className: 'tp-icons' },
+        h('button', { className: 'tp-ic', 'aria-label': 'Notifications', onClick: () => onToast('Aucune nouvelle notification.') }, h(Icon, { id: 'bell', size: 20 }), h('i', { className: 'tp-dot' })),
+        h('button', { className: 'tp-ic', 'aria-label': 'Réglages', onClick: () => onToast('Les réglages arrivent bientôt.') }, h(Icon, { id: 'gear', size: 20 })))),
+    body,
+    toast && h('div', { className: 'toast', role: 'status' }, toast));
+}
+function TestPage({ rooms, show, entry, onBack, onNavigate, onGain, onToast, toast }) {
+  const [items, setItems] = useState(ITEMS0), [done, setDone] = useState(DONE0);
+  const [menu, setMenu] = useState(false), [filt, setFilt] = useState('Tous'), [fOpen, setFOpen] = useState(false);
+  const nid = useRef(10);
+  const hero = items[0], pct = hero ? Math.round(hero.done / hero.total * 100) : 0;
+  const mins = it => Math.round((it.total - it.done) * it.minPer);
+  const [proj, setProj] = useState(null), [showFb, setShowFb] = useState(false), [fb, setFb] = useState(FB0);
+  useEffect(() => { if (show) { setProj(entry === 'quick' && items[0] ? items[0] : null); setShowFb(entry === 'fb'); setMenu(false); } }, [show, entry]);
+  const publish = (it, n, cm) => {
+    setFb([mkFb(Date.now(), it.title, 0, todayStr(), cm && cm.length ? cm : ['Aucun commentaire écrit.']), ...fb]);
+    setItems(items.filter(i => i.id !== it.id));
+    setDone([{ type: it.type, title: it.title, time: Math.max(2, Math.round(it.total * it.minPer)) + ' min de lecture' }, ...done]);
+    onGain(it.pts + n * 5); setProj(null);
+    onToast('Merci ! +' + (it.pts + n * 5) + ' pts' + (n ? ' · ' + n + ' annotation' + (n > 1 ? 's' : '') : '') + ' · ajouté à Vos avis');
+  };
+
+  const bring = id => setItems([items.find(i => i.id === id), ...items.filter(i => i.id !== id)]);
+  const start = p => {
+    const ex = items.find(i => i.title === p.title);
+    if (ex) return setProj(ex);
+    const it = { id: nid.current++, type: p.type, icon: TYPE_ICON[p.type], tag: p.type, kind: p.type === 'Test d’usage' ? 'Tâche' : 'Question', title: p.title, done: 0, total: 4, minPer: 1.5, pts: 30 };
+    setItems([...items, it]); setProj(it);
+  };
+
+  const month = MONTH.filter(p => filt === 'Tous' || p.type === filt);
+  return h('div', { className: 'testpage' + (show ? '' : ' hide'), 'data-room': 'test' },
+    h('header', { className: 'tp-bar' },
+      h('div', { className: 'tp-menuwrap' },
+        h('button', { className: 'tp-ic', onClick: () => setMenu(!menu), 'aria-label': 'Menu', 'aria-expanded': menu }, h(Icon, { id: 'menu', size: 20 })),
+        menu && h('div', { className: 'tp-menu' }, h('button', { onClick: onBack }, '← Retour à la carte'),
+          menuRooms(rooms).map(r => h('button', { key: r.id, className: r.id === 'test' ? 'on' : '', onClick: () => r.id === 'test' ? (setMenu(false), setProj(null), setShowFb(false)) : onNavigate(r.id) }, r.name)), h('hr', { className: 'hr' }), h('button', { onClick: () => { setMenu(false); setProj(null); setShowFb(true); } }, 'Mes avis'), h('button', { onClick: () => onNavigate('recompenses') }, 'Récompenses'))),
+      h('button', { className: 'tp-brand', onClick: onBack, 'aria-label': 'Radio-Canada, retour à l’accueil' }, h(Logo, { size: 24 }), 'Radio-Canada'),
+      h('div', { className: 'tp-icons' },
+        h('button', { className: 'tp-ic', 'aria-label': 'Notifications', onClick: () => onToast('Aucune nouvelle notification.') }, h(Icon, { id: 'bell', size: 20 }), h('i', { className: 'tp-dot' })),
+        h('button', { className: 'tp-ic', 'aria-label': 'Réglages', onClick: () => onToast('Les réglages arrivent bientôt.') }, h(Icon, { id: 'gear', size: 20 })))),
+    proj ? h(ProjectPage, { key: proj.id, it: proj, onPublish: publish, onToast, onBack: () => setProj(null) }) : showFb ? h(FeedbackPage, { fb, onBack: () => setShowFb(false) }) : h('main', { className: 'tp-main' },
+      h('div', { className: 'tp-toprow' },
+        h('button', { className: 'tp-back', onClick: onBack }, h(Icon, { id: 'arrow', size: 16 }), 'Retour à la carte'),
+        h('button', { className: 'tp-cta', onClick: () => setShowFb(true) }, h(Icon, { id: 'avis', size: 18 }), 'Mes avis')),
+      h(PageTitle, { text: 'Test' }),
+      h('section', { className: 'tp-top' },
+        hero ? h('div', { className: 'tp-hero' },
+          h('div', { className: 'tp-hh' }, h('h2', null, 'Poursuivre le travail'), h('span', { className: 'tp-badge' }, items.length + ' en cours')),
+          h('div', { className: 'tp-eyebrow' }, 'Dernière activité · hier'),
+          h('h3', { className: 'tp-title', style: { marginBottom: 12 } }, hero.title),
+          h('div', { className: 'tp-media' + (TEST_IMG[hero.title] ? ' has-img' : '') }, TEST_IMG[hero.title] && h('img', { className: 'ph-ill', src: IMG[TEST_IMG[hero.title]], alt: '' }), h('span', { className: 'tp-chip' }, hero.tag),
+            TEST_IMG[hero.title] ? h('span', { className: 'ring-pill' }, h(Ring, { pct, size: 64, sw: 5, track: 'rgba(255,255,255,.25)', color: 'var(--linen)', txt: 'var(--linen)', fs: 16 }))
+              : h(Ring, { pct, size: 104, sw: 7, track: 'rgba(255,255,255,.22)', color: 'var(--linen)', txt: 'var(--linen)', fs: 26 }),
+            h('span', { className: 'tp-chip pts' }, '+' + hero.pts + ' pts')),
+          h('p', { className: 'muted', style: { margin: '12px 0 10px' } }, `${hero.kind} ${hero.done} sur ${hero.total} · environ ${mins(hero)} min restantes`),
+          h('div', { className: 'tp-line' }, h('i', { style: { width: pct + '%' } })),
+          h('button', { className: 'tp-go', onClick: () => setProj(hero) }, 'Continuer', h(Icon, { id: 'arrow', size: 16 })))
+        : h('div', { className: 'tp-hero' }, h('div', { className: 'tp-hh' }, h('h2', null, 'Poursuivre le travail')),
+          h('p', { className: 'muted' }, 'Tout est terminé. Choisissez un projet du mois pour continuer à gagner des points.')),
+        h('aside', { className: 'tp-next' }, h('div', { className: 'tp-eyebrow' }, 'À suivre'),
+          items.length > 1 ? items.slice(1).map(i => h('button', { key: i.id, className: 'tp-row', onClick: () => setProj(i) },
+            h('span', { className: 'tp-ico', style: { background: TYPE_COLOR[i.type], color: TYPE_ON[i.type] } }, h(Icon, { id: i.icon, size: 22 })),
+            h('span', { className: 'tp-rt' }, h('b', null, i.title), h('small', null, `${i.kind} ${i.done} sur ${i.total} · ${mins(i)} min`)),
+            h(Ring, { pct: Math.round(i.done / i.total * 100), size: 40, sw: 3, track: 'var(--color-line)', color: 'var(--color-primary)', txt: 'var(--color-text)', fs: 10 })))
+          : h('p', { className: 'muted' }, 'Rien d’autre pour l’instant.'))),
+      h('section', null,
+        h('div', { className: 'tp-sh' }, h('h2', null, 'Projets du mois'),
+          h('button', { className: 'tp-filter', 'aria-expanded': fOpen, onClick: () => setFOpen(!fOpen) }, 'Filtrer' + (filt !== 'Tous' ? ' · ' + filt : ''), h(Icon, { id: 'filter', size: 18 }))),
+        fOpen && h('div', { className: 'tp-chips' }, FILTERS.map(f => h('button', { key: f, 'aria-pressed': filt === f, onClick: () => setFilt(f) }, f))),
+        month.length ? h(Cards, { list: month, onPick: start, started: items.map(i => i.title) }) : h('p', { className: 'muted' }, 'Aucun projet pour ce filtre.')),
+      h('section', null, h('div', { className: 'tp-sh' }, h('h2', null, 'Projets complétés')), h(Cards, { list: done }))),
+    toast && h('div', { className: 'toast', role: 'status' }, toast));
+}
+
+/* ---------- DESIGN PROCESS ONLY ----------
+   Delete VERSIONS, VersionTracker, the <VersionTracker> line in App and the .vt CSS when the project is final. */
+const VERSIONS = [
+  { v: 1, date: '29 nov. 2026', title: 'Maquette de référence', notes: ['Disposition issue du wireframe : place centrale et 5 salles organiques', 'Carte d’avatar avec niveau, progression, Avis et Récompenses', 'Personnages en créatures aux longues jambes noires'] },
+  { v: 2, date: '29 nov. 2026', title: 'Logo de marque et îlots agrandis', notes: ['Logo fidèle au fichier fourni, sur la place et dans la carte logo', 'Salles environ 25 % plus grandes', 'Suivi des versions avec retour et comparaison'] },
+  { v: 3, date: '29 nov. 2026', title: 'Section Test', notes: ['La salle Test ouvre une page complète d’après le wireframe', 'Reprendre le travail, À suivre, Projets du mois (filtre) et complétés', 'Terminer un test donne des points au niveau de l’avatar'] },
+];
+function VersionTracker({ mode, setMode }) {
+  const [open, setOpen] = useState(false), [sel, setSel] = useState(VERSIONS.length - 1), [note, setNote] = useState('');
+  const key = 'nc-vnote-' + VERSIONS[sel].v;
+  useEffect(() => { try { setNote(localStorage.getItem(key) || ''); } catch (e) { setNote(''); } }, [key]);
+  const save = t => { setNote(t); try { localStorage.setItem(key, t); } catch (e) {} };
+  const v = VERSIONS[sel], id = 'v' + v.v, shown = mode === id, cmp = mode.indexOf('cmp:') === 0;
+  const other = id === 'v3' ? 'v2' : id;
+  return h('div', { className: 'vt' },
+    h('button', { className: 'vt-btn', onClick: () => setOpen(!open), 'aria-expanded': open }, 'Affichage : ' + (cmp ? mode.split(':').slice(1).join(' | ') : mode) + ' · Versions'),
+    open && h('div', { className: 'vt-card' },
+      h('div', { className: 'vt-tag' }, 'Suivi des versions · temporaire'),
+      h('div', { className: 'vt-tabs' }, VERSIONS.map((x, i) => h('button', { key: x.v, 'aria-pressed': sel === i, onClick: () => setSel(i) }, 'v' + x.v + (i === VERSIONS.length - 1 ? ' · actuelle' : '')))),
+      h('b', null, id + ' · ' + v.title), h('span', { className: 'muted' }, v.date),
+      h('ul', null, v.notes.map((n, i) => h('li', { key: i }, n))),
+      h('div', { className: 'vt-actions' },
+        h('button', { className: 'btn sm', disabled: shown, style: { opacity: shown ? .55 : 1 }, onClick: () => setMode(id) }, shown ? 'Version affichée' : 'Revenir à ' + id),
+        h('button', { className: 'btn sm ghost', style: { '--room': 'var(--color-accent)' }, onClick: () => setMode(cmp ? 'v3' : 'cmp:' + other + ':v3') }, cmp ? 'Quitter la comparaison' : 'Comparer ' + other + ' | v3')),
+      h('textarea', { id: 'vt-note', className: 'in', rows: 3, value: note, onChange: e => save(e.target.value), placeholder: 'Mes notes sur cette version (gardées dans ce navigateur)', 'aria-label': 'Notes de version' })));
+}
+
+/* ---------- App ---------- */
+function Stage({ W, label, cmp, old }) {
+  const { CX, CY, PLAZA, BASE, RX, RY, ROOMS, NPCS, PLAZA_SPOT, VB } = W;
+  const { pos, walking, dir, go } = useWalker({ x: PLAZA_SPOT.x, y: PLAZA_SPOT.y });
+  const [here, setHere] = useState(null), [open, setOpen] = useState(null), [hint, setHint] = useState(true), [page, setPage] = useState(false), [seen, setSeen] = useState({}), [entry, setEntry] = useState(null);
+  const wand = useWanderers(W, !page);
+  const [lvl, setLvl] = useState(15), [xp, setXp] = useState(60), [rwPts, setRwPts] = useState(1420), grp = MY_GROUP, [visited, setVisited] = useState([]);
+  const [toast, setToast] = useState(null), [fold, setFold] = useState(false);
+  const svgRef = useRef(null), hereRef = useRef(null), xpRef = useRef(60), visRef = useRef([]);
+  hereRef.current = here;
+  const room = id => ROOMS.find(r => r.id === id);
+  const flash = t => { setToast(t); setTimeout(() => setToast(null), 2600); };
+  const gain = n => {
+    let v = xpRef.current + n, up = false; setRwPts(p => p + n);
+    if (v >= 100) { v -= 100; up = true; setLvl(l => l + 1); }
+    xpRef.current = v; setXp(v);
+    flash(up ? 'Niveau supérieur ! +' + n + ' pts' : '+' + n + ' pts');
+  };
+  const showPage = (p, e) => { setPage(p); setEntry(e || null); setSeen(v => ({ ...v, [p]: true })); };
+  const nav = id => { setPage(false); if (id === 'recompenses') { if (W.fullTest) showPage('recompenses'); else setOpen(id); } else if (id === 'avis') showPage('test', 'fb'); else toRoom(room(id), true); };
+  const openPanel = id => {
+    if ((id === 'test' || id === 'creer' || id === 'defis') && W.fullTest) showPage(id); else setOpen(id);
+    if (room(id) && !visRef.current.includes(id)) { visRef.current = [...visRef.current, id]; setVisited(visRef.current); gain(10); }
+  };
+
+  const toRoom = (r, thenOpen) => {
+    if (hereRef.current === r.id) { if (thenOpen) openPanel(r.id); return; }
+    const pts = [];
+    if (hereRef.current) pts.push(room(hereRef.current).ent);
+    pts.push(r.ent);
+    setHere(null); setOpen(null);
+    go(pts, () => { setHere(r.id); if (thenOpen) openPanel(r.id); });
+  };
+  const toPlaza = p => {
+    const pts = []; if (hereRef.current) pts.push(room(hereRef.current).ent);
+    pts.push(p || PLAZA_SPOT);
+    setHere(null); setOpen(null); go(pts);
+  };
+  const onGround = e => {
+    const svg = svgRef.current, pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    if (!inEll(q, { x: CX, y: CY + 10 }, BASE.rx - 14, BASE.ry - 12)) return;
+    const hit = ROOMS.find(r => inEll(q, r, RX * .9, RY * .9));
+    if (hit) return toRoom(hit, false);
+    toPlaza(q);
+  };
+  const onBody = r => { if (here === r.id) openPanel(r.id); else toRoom(r, false); };
+  const onPlat = !!here || ROOMS.some(r => inEll(pos, r, RX * 1.05, RY * 1.05));
+  const near = NPCS.find(n => Math.hypot(n.x - pos.x, n.y - pos.y) < 82 && !walking);
+  const camille = NPCS[0];
+  const people = [...NPCS.map(n => ({ k: n.id, y: n.y, n })), ...wand.map(w => ({ k: w.id, y: w.y, w })), { k: 'me', y: pos.y, me: true }].sort((a, b) => a.y - b.y);
+  const ctx = { onJoin: () => gain(20), onSent: () => { flash('Merci pour votre avis !'); gain(5); }, visited: visited.length, lvl };
+
+  return h('div', { className: 'stage' },
+    h('div', { className: 'mapwrap' },
+      h('div', { className: 'mapscroll' },
+        h('svg', { ref: svgRef, viewBox: VB, role: 'img', 'aria-label': 'Carte de Parlez jeunes', onClick: onGround },
+          h(Cyl, { cx: CX, cy: CY + 10, rx: BASE.rx, ry: BASE.ry, d: 22, topClass: 'base-top', sideClass: 'base-side' }),
+          ROOMS.map(r => h('line', { key: r.id, className: 'path', x1: CX, y1: CY, x2: r.x, y2: r.y })),
+          h(Cyl, { cx: CX, cy: CY, rx: PLAZA.rx, ry: PLAZA.ry, d: 20, topClass: 'plaza-top', sideClass: 'plaza-side' }),
+          h('ellipse', { className: 'plaza-ring', cx: CX, cy: CY, rx: PLAZA.rx - 14, ry: PLAZA.ry - 8 }),
+          h(old ? GemOld : Gem, { W }),
+          ROOMS.map(r => h(Room, { key: r.id, W, r, sel: here === r.id, onBody, onLabel: x => toRoom(x, true), onEnter: x => openPanel(x.id) })),
+          people.map(p => p.me
+            ? h(Person, { key: 'me', x: pos.x, y: pos.y, shape: 'star', color: 'var(--creature-sun)', eyes: 'wide', dir, walking, you: true, grp })
+            : p.w ? h(Person, { key: p.k, x: p.w.x, y: p.w.y, shape: p.w.shape, color: p.w.color, eyes: p.w.eyes, dir: p.w.dir, walking: p.w.walking, grp: p.w.g })
+            : h(Person, { key: p.k, x: p.n.x, y: p.n.y, shape: p.n.shape, color: p.n.color, eyes: p.n.eyes, dir: p.n.x > CX ? -1 : 1, grp: p.n.g, mod: p.n.mod ? p.n.name : undefined })),
+          !onPlat && wand.filter(w => w.say).map(w => h(Bubble, { key: 'b' + w.id, x: w.x, y: w.y - 8, text: w.say })),
+          !onPlat && (near ? h(Bubble, { x: near.x, y: near.y - 8, text: near.name + ' : ' + near.line })
+               : h(Bubble, { x: camille.x, y: camille.y - 8, text: 'Salut !' })))),
+      cmp && h('div', { className: 'vlabel' }, label),
+      h('div', { className: 'logo-card' }, h(old ? LogoOld : Logo), h('b', null, 'Parlez jeunes')),
+      h('div', { className: 'usercard' },
+        h('button', { className: 'u-top', onClick: () => setFold(!fold), 'aria-expanded': !fold, 'aria-label': 'Afficher ou masquer le compte' },
+          h('span', { className: 'u-av' },
+            h(MeAvatar, { size: 40 }),
+            h('i')),
+          h('span', { className: 'u-name' }, 'Céleste', h('small', { className: 'u-grp' }, grpOf(grp).name)),
+          h('span', { style: { transform: fold ? 'rotate(-90deg)' : 'none', transition: 'transform .2s', display: 'flex' } }, h(Icon, { id: 'chev', size: 20 }))),
+        !fold && h(React.Fragment, null,
+          h('hr', { className: 'hr' }),
+          h('div', { className: 'lvl' }, h('span', null, 'Niveau ' + lvl), h('small', null, xp + ' / 100 pts')),
+          h('div', { className: 'meter', role: 'progressbar', 'aria-valuenow': xp, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: { width: xp + '%' } })),
+          h('hr', { className: 'hr' }),
+          h('button', { className: 'u-item', 'aria-pressed': open === 'recompenses', onClick: () => (W.fullTest ? showPage('recompenses') : setOpen(open === 'recompenses' ? null : 'recompenses')) }, h(Icon, { id: 'trophy', size: 22 }), 'Récompenses'))),
+      h('div', { className: 'grp-legend', 'aria-label': 'Groupes d’âge' }, GROUPS.map(g => h('span', { key: g.id }, h('i', { style: { borderColor: g.ring } }), h('b', null, g.name), ' ', g.age)), h('span', { key: 'mod' }, h('i', { style: { borderColor: 'var(--brand-red)', background: 'color-mix(in srgb, var(--brand-red) 35%, transparent)' } }), h('b', null, 'RC'), ' Modération Radio-Canada')),
+      hint && h('div', { className: 'hint' }, h('button', { onClick: () => setHint(false), 'aria-label': 'Fermer' }, '×'),
+        h('b', null, 'Bienvenue, Céleste !'), 'Cliquez sur la carte pour vous déplacer, puis sur une salle pour y entrer.'),
+      toast && h('div', { className: 'toast', role: 'status' }, toast)),
+    open && h(Panel, { id: open, ctx, W, onBack: () => (room(open) ? toPlaza() : setOpen(null)) }),
+    seen.test && h(TestPage, { rooms: ROOMS, show: page === 'test', entry, toast, onBack: () => setPage(false), onNavigate: nav, onGain: gain, onToast: flash }),
+    seen.recompenses && h(RewardsPage, { rooms: ROOMS, show: page === 'recompenses', lvl, total: rwPts, onGo: showPage, toast, onBack: () => setPage(false), onNavigate: nav, onToast: flash }),
+    seen.defis && h(DefisPage, { rooms: ROOMS, show: page === 'defis', lvl, xp, toast, onBack: () => setPage(false), onNavigate: nav, onGain: gain, onToast: flash }),
+    seen.creer && h(CreerPage, { rooms: ROOMS, show: page === 'creer', toast, onBack: () => setPage(false), onNavigate: nav, onGain: gain, onToast: flash }));
+}
+function Root() {
+  const [mode, setMode] = useState('v3');
+  const [theme, setTheme] = useState('light');
+  React.useEffect(() => { document.documentElement.setAttribute('data-theme', theme); }, [theme]);
+  const cmp = mode.indexOf('cmp:') === 0, vs = cmp ? mode.split(':').slice(1) : [mode];
+  return h(React.Fragment, null,
+    h('div', { className: 'wrap' + (cmp ? ' cmp' : '') }, vs.map(v => h(Stage, { key: v + mode, W: WORLDS[v], label: v, old: v === 'v1', cmp }))),
+    h('button', { className: 'theme-toggle', onClick: () => setTheme(theme === 'dark' ? 'light' : 'dark'), 'aria-label': theme === 'dark' ? 'Passer au mode clair' : 'Passer au mode sombre' },
+      h(Icon, { id: theme === 'dark' ? 'sun' : 'moon', size: 16 }), theme === 'dark' ? 'Mode clair' : 'Mode sombre'));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Root));
+})();
+</script>
